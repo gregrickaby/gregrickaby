@@ -7,7 +7,7 @@ description: Whole-repo tune-up. Audits folder layout, dead code, stale paths, A
 
 `code-review` checks a diff; this checks the whole repo. Fix what earns its churn and say plainly what you left alone and why. Read `docs/code-standards.md` and `docs/adr/` first (`AGENTS.md` is already loaded).
 
-Start on a branch from an up-to-date `main`: `chore/hygiene-<yyyy-mm>`.
+Work on an up-to-date `main` (`git switch main && git pull`).
 
 ## 1. Layout
 

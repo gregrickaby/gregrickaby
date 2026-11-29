@@ -75,6 +75,6 @@ One row per finding; skip files with nothing to report. The Fix column says what
 npm run format && npm run check 2>&1 | tail -40
 ```
 
-Coverage must stay at 100%. Fix failures and re-run until clean. Never run `npm run build` or `npm run test:e2e`; CI runs them. Skip Chrome unless the user asks; list the pages a UI change touches so they can check them on their dev server.
+Coverage must stay at 100%. Fix failures and re-run until clean. Never run `npm run build` or `npm run test:e2e`; CI runs them. For UI changes, check each page the change touches in Chrome against the dev server (start it with `npm run dev` in the background if it isn't running). If Chrome isn't available, list those pages so the user can check them.
 
 End with one line: `Ready to commit: yes`, or `no` and what's open.

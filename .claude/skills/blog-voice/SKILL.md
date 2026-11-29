@@ -146,6 +146,7 @@ Follow `docs/code-standards.md` ("Writing"): straight quotes, no em dashes, sent
 2. Propose an outline: the hook, sections with one idea each, demo spots, the payoff, the ending callback. Wait for a go-ahead on anything that needs new demo code.
 3. Write to `public/content/posts/<slug>/content.mdx` with `draft: true`.
 4. Self-check below, then `npm run format` and `npm run content -- --drafts`.
+5. When the post is done, ask Greg "Ready to publish?" Keep `draft: true` until he says yes.
 
 **Editing Greg's draft:** keep his jokes, asides, and phrasing. Tighten, fix facts, and apply the writing rules. Flag anything that drifts from the voice instead of rewriting it wholesale. Don't sand the personality off.
 

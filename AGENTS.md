@@ -40,7 +40,7 @@ Secrets go in `.env.local` (see `.env.example`).
 ## Architecture
 
 - **Content is built, not read at runtime.** `scripts/build-content.ts` renders Markdown (shiki, heading ids, figure captions), sanitizes it, measures images, and reads photo EXIF into `.generated/content.json`, which `lib/content.ts` imports. Never read the filesystem at request time (the reactions database is the one exception).
-- **Drafts** ([ADR 0010](docs/adr/0010-drafts.md)). `draft: true` keeps a post out of builds; `npm run dev` shows it marked "Draft". Never run `npm run content` without `--drafts`, or `npm run build`, while the dev server runs: both drop drafts from `.generated/`.
+- **Drafts** ([ADR 0010](docs/adr/0010-drafts.md)). `draft: true` keeps a post out of builds; `npm run dev` shows it marked "Draft". Every new post starts with `draft: true`. Only Greg publishes: ask him "Ready to publish?" when a post is done, and remove `draft: true` only after he says yes, in a commit of its own. Never run `npm run content` without `--drafts`, or `npm run build`, while the dev server runs: both drop drafts from `.generated/`.
 - **Modified dates** ([ADR 0009](docs/adr/0009-modified-dates.md)). Bump a post's `modified` only for a rewrite, new sections, or corrected facts.
 - **Static by contract** ([ADR 0001](docs/adr/0001-static-by-contract.md)). Pages in `app/(site)/` must not read cookies, headers, or search params, or do uncached work; `ensureStatic = 'navigation'` fails the build if they do. Param routes (`[slug]`, `tag/[tag]`, `category/[category]`, `/search`) set `instant = false`, and links to them use `prefetch={true}`.
 - **404s and 410s** ([ADR 0002](docs/adr/0002-missing-path-404s.md), [ADR 0012](docs/adr/0012-gone-paths-410.md)). `proxy.ts` rewrites unknown post, tag, and category paths to a full 404. Add a new top-level route to `ROUTES` in `lib/missing-path.ts`. Removed pages with no replacement go in `lib/gone.ts` (a 410), never a redirect to `/`.
@@ -60,7 +60,7 @@ Secrets go in `.env.local` (see `.env.example`).
 
 Read `docs/code-standards.md` before writing or reviewing code. It covers TypeScript, modules, naming, comments, styles, errors, tests, and the writing rules for UI copy, docs, and commits.
 
-Never start the dev server (the user runs it), use `NEXT_PUBLIC_` or UI libraries, commit plans (keep them in the session scratchpad or `.plans/`), or add commit trailers or co-authors. Ask before adding dependencies, committing, or pushing. Keep links, search, and reactions working without JavaScript.
+Never use `NEXT_PUBLIC_` or UI libraries, commit plans (keep them in the session scratchpad or `.plans/`), or add commit trailers or co-authors. Ask before adding dependencies. Keep links, search, and reactions working without JavaScript.
 
 ## Testing
 
@@ -68,7 +68,7 @@ Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. 
 
 ## Definition of done
 
-Start on a branch from an up-to-date `main` (`git switch main && git pull && git switch -c <type>/<slug>`). `npm run format:check` and `npm run check` pass, with coverage at 100%. Then the `code-review` skill reviews and fixes the diff, and `commit` pushes the branch and opens a pull request that auto-merges when CI passes (except posts still being written). CI runs `npm run test:e2e`. Next task: `git switch main && git pull`, then suggest `/clear`.
+Work on an up-to-date `main` (`git switch main && git pull`). `npm run format:check` and `npm run check` pass, with coverage at 100%. Then the `code-review` skill reviews and fixes the diff, and `commit` pushes to `main`. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each push to `main`; watch it and fix a failure right away. Next task: `git pull`, then suggest `/clear`.
 
 ## Deploy
 
