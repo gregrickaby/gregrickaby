@@ -3,13 +3,15 @@ import type { Instrumentation } from 'next'
 const HEARTBEAT_MS = 15 * 60 * 1000
 
 /**
- * A log entry every 15 minutes, so a log monitor can tell an intake key that
- * stopped working from a quiet site. `unref` keeps the timer from holding the
- * process open.
+ * A log entry at startup and every 15 minutes, so a log monitor can tell an
+ * intake key that stopped working from a quiet site. The startup entry keeps
+ * back-to-back deploys from opening a gap. `unref` keeps the timer from
+ * holding the process open.
  */
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return
   const { logger } = await import('@/lib/datadog/server')
+  logger.info('Heartbeat')
   setInterval(() => logger.info('Heartbeat'), HEARTBEAT_MS).unref()
 }
 

@@ -126,14 +126,16 @@ describe('server logger', () => {
 })
 
 describe('register', () => {
-  it('logs a heartbeat every 15 minutes on the Node runtime', async () => {
+  it('logs a heartbeat at startup and every 15 minutes on the Node runtime', async () => {
     vi.useFakeTimers()
     vi.stubEnv('NEXT_RUNTIME', 'nodejs')
     const info = vi.spyOn(console, 'info').mockImplementation(() => {})
     const { register } = await import('@/instrumentation')
     await register()
-    vi.advanceTimersByTime(15 * 60 * 1000)
+    expect(info).toHaveBeenCalledTimes(1)
     expect(info).toHaveBeenCalledWith('Heartbeat')
+    vi.advanceTimersByTime(15 * 60 * 1000)
+    expect(info).toHaveBeenCalledTimes(2)
   })
 
   it('keeps no timer on other runtimes', async () => {
