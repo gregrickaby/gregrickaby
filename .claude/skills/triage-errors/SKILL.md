@@ -5,7 +5,7 @@ description: Triage production errors for gregrickaby.com from Datadog, Coolify,
 
 # Triage errors
 
-The site runs on Coolify (app `gregrickaby`, UUID `y998hjxu9uor06xecbjnht8l`) behind Cloudflare. Datadog has browser RUM and logs, server logs over HTTP intake (`lib/datadog/server.ts`), APM traces (`dd-trace` preloaded by `npm start`, sent to the "Datadog Agent" Coolify service), and a heartbeat log every 15 minutes from `instrumentation.ts`. Datadog went live on 2026-10-27.
+The site runs on Coolify (app `gregrickaby`, UUID `y998hjxu9uor06xecbjnht8l`) behind Cloudflare. Datadog has browser RUM and logs, server logs over HTTP intake (`lib/datadog/server.ts`), APM traces (`dd-trace` preloaded by `npm start`, sent to the "Datadog Agent" Coolify service), and a heartbeat log at startup and every 15 minutes from `instrumentation.ts`. Datadog went live on 2026-10-27.
 
 The Datadog org also holds reddit-viewer. Filter every query to `service:gregrickaby`.
 

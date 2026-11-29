@@ -10,7 +10,7 @@ The site needed server logs, traces, and browser errors in one searchable place,
 ## Decision
 
 - Server code logs through `lib/datadog/server.ts`, which posts to Datadog's Logs Intake API with plain `fetch` and adds the active trace IDs. Outside production, or without `DD_API_KEY`, it writes to the console, so callers never check for Datadog.
-- `instrumentation.ts` reports server errors Next catches and logs a heartbeat every 15 minutes, so a log monitor can tell a broken intake key from a quiet site (about 96 heartbeats a day).
+- `instrumentation.ts` reports server errors Next catches and logs a heartbeat at startup and every 15 minutes, so a log monitor can tell a broken intake key from a quiet site (about 96 heartbeats a day).
 - `npm start` preloads `dd-trace`, so APM traces come from the same process that serves the site, and the Datadog Agent beside the app on Coolify receives them ([0006](0006-deploy.md)).
 - `instrumentation-client.ts` starts RUM with the slim SDK, so no session replay code is bundled, and masks input, so it records no DOM or typed text. Resource tracking is off: the photos page loads dozens of images, and each would be an event. Trace headers go on the site's own requests, so a slow interaction links to its server trace.
 - The RUM Next.js plugin tracks views by hand, so RUM sends nothing until `<DatadogAppRouter />` in `app/layout.tsx` reports the first view.
