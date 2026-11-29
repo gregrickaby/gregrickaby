@@ -15,6 +15,8 @@ git status --short && git diff --stat HEAD
 
 Review `.ts`, `.tsx`, `.css`, and Markdown under `public/content/`. Skip `.generated/`, `*.module.css.d.ts`, and `node_modules`. If the arguments name a commit range, review that instead. Don't report what `npm run check` or `npm run format` catches (formatting, lint, types, coverage); step 5 fixes those.
 
+Unless the diff only touches prose (Markdown, MDX, plain text), start the `code-reviewer` agent in the background now, so it reviews while you do: "Review the uncommitted work in <repo root>." Pass the commit range too if the arguments named one.
+
 ## 2. Standards
 
 `AGENTS.md` is already loaded. Read `docs/code-standards.md` once per session. Open a config file (`.oxlintrc.json`, `stylelint.config.mjs`, `lib/headers.ts`, `scripts/build-content.ts`) only when a finding depends on it.
@@ -60,6 +62,8 @@ Cite the `file:line` each finding is about. A claim about behavior points to the
 
 Fix each finding that survives. Leave one unfixed only for a good reason and say why. Take anything that's the user's call (a design choice, a waiver) to them as a **Question** instead of guessing.
 
+Wait for the `code-reviewer` agent before the report. Check each of its comments against the code the same way, and keep the ones that hold under this skill's severities with `(agent)` in the Finding column. Drop the rest and give the count dropped. If you fixed one of its Blockers or Suggestions, start the agent again on the new diff. Stop after three agent rounds and list what's still open as a **Question**.
+
 ## 4. Report
 
 Start with the count, such as `3 findings: 1 Blocker, 2 Nits`. With none, write `No findings` and skip the table.
@@ -76,5 +80,13 @@ npm run format && npm run check 2>&1 | tail -40
 ```
 
 Coverage must stay at 100%. Fix failures and re-run until clean. Never run `npm run build` or `npm run test:e2e`; CI runs them. For UI changes, check each page the change touches in Chrome against the dev server (start it with `npm run dev` in the background if it isn't running). If Chrome isn't available, list those pages so the user can check them.
+
+When the line is `Ready to commit: yes`, record the tree so the `commit` skill can check it, after every fix and check is done:
+
+```bash
+~/.claude/scripts/tree-hash.sh > "$(git rev-parse --git-dir)/review-passed"
+```
+
+Otherwise run `rm -f "$(git rev-parse --git-dir)/review-passed"`.
 
 End with one line: `Ready to commit: yes`, or `no` and what's open.
