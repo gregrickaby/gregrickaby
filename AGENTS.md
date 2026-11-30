@@ -36,7 +36,7 @@ Secrets go in `.env.local` (see `.env.example`).
 - `scripts/`: Node scripts run outside Next: the content build (`build-content.ts` and `content-build/`) and the post-deploy hooks. App code never imports from `scripts/`; scripts import by relative path with the `.ts` extension.
 - `lint/`: the repo's own Oxlint and Stylelint rules.
 - `tests/`: `unit/` mirrors the source folders; `e2e/` is Playwright; `helpers/` and `stubs/` support both.
-- `docs/`: `code-standards.md` and the ADRs.
+- `docs/`: `code-standards.md`, `error-triage.md` (for the `triage-errors` skill), and the ADRs.
 
 ## Architecture
 
