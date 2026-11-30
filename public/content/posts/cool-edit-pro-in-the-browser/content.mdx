@@ -5,7 +5,7 @@ date: '2026-11-30T00:00:00'
 modified: '2026-11-30T00:00:00'
 type: 'post'
 draft: true
-description: 'How I rebuilt Cool Edit Pro 2.1 as a browser app in about four days with Claude Opus, Sonnet, and Haiku: 5,038 tests and about $900 of AI work.'
+description: 'How I rebuilt Cool Edit Pro 2.1 as a browser app in about four days with Claude Opus, Sonnet, and Haiku: 5,038 tests and $900 of tokens on a $100 plan.'
 featuredImage: './cool-edit-pro-edit-view.png'
 featuredImageAlt: 'A stereo voice-over waveform in green on black, open in the Cool Edit Pro web app'
 categories: ['Code']
@@ -18,17 +18,15 @@ Every one of those voice-overs goes through two presets named for [104.9 The Gum
 
 So over Thanksgiving weekend, I rebuilt Cool Edit Pro 2.1. **[It runs in a browser tab](https://gregrickaby.github.io/cool-edit-pro/)**, with nothing to install and no account to make. It took about four days. Claude did most of the typing, and I mostly typed "keep going."
 
-If you edited audio around 2001, you'll know the gray toolbar and the green waveform on black. Your hands probably still know where Normalize lives.
+If you edited audio around 2001, you'll know the gray toolbar and the green waveform on black. Your hands probably still know where Normalize lives. When the app crunches a long selection, the cursor even turns into a Windows XP hourglass. I sent Claude a GIF of the real one until it matched.
 
 ![The Cool Edit Pro web app in Edit View, with a stereo voice-over waveform open](./cool-edit-pro-edit-view.png)
 
 ## Why Cool Edit, of all things?
 
-For voice-overs and radio production, Cool Edit Pro was the best tool I ever used. Adobe bought it in 2003, and these days Audition only comes with a subscription.
+For voice-overs and radio production, Cool Edit Pro was the best tool I ever used. My own licensed copy of Cool Edit Pro 2.1 doesn't run on modern Windows, and I'm on a Mac anyway.
 
-My own licensed copy of Cool Edit Pro 2.1? It doesn't run on modern Windows, and I'm on a Mac.
-
-So on the Wednesday night before Thanksgiving, I asked Claude for something small: a web page that records my voice, lets me cut and paste, runs my presets, and exports a 32-bit float WAV. About 30 minutes later I typed this:
+So on the Wednesday night before Thanksgiving (day one), I asked Claude for something small: a web page that records my voice, lets me cut and paste, runs my presets, and exports a 32-bit float WAV. About 30 minutes later I typed this:
 
 > could we redesign it (with a custom design system) to look like cool edit pro? I miss this app, I used it back in the 90's and it was the best.
 
@@ -42,6 +40,8 @@ Looking like Cool Edit only got me halfway. If my "Gump" preset sounds different
 On day three I got my old copy of Cool Edit Pro 2.1 running under Wine on my Mac. Now Claude could screenshot the real window and put it side by side with its own. I could make a mixdown in the original and hand it over as the answer key.
 
 Claude kept saying "make me a test case." I kept saying "OK, I made another one."
+
+Then the real test. I recorded one raw take and ran it through both Gump presets twice: once in Audition, once in the browser. Both files peak at exactly -3.01 dB. Across the whole spectrum, from 20 Hz to 20 kHz, they're within 0.31 dB of each other. Flip one upside down and add them together, and what's left is about 30 dB quieter than my voice.
 
 ![The Full Reverb dialog in the web app, with sliders and a preset list that includes "In the Shower" and "Who Is That?"](./cool-edit-pro-full-reverb.jpg)
 
@@ -57,19 +57,19 @@ That's fine for an answer key. Claude needed a screenshot or a mixdown now and t
 
 ## Why TypeScript and not Rust?
 
-The very first version was a Python app. I didn't want that, so I asked "why not typescript?" Four minutes later I asked "what about rust?"
+Claude's very first version was a Python app. I didn't want that, so I asked "why not typescript?" Four minutes later I asked "what about rust?"
 
 Claude talked me out of Rust. In a browser, Rust means WebAssembly, and WebAssembly would only cover the math. Recording, drawing the waveform, the menus, and saving files would still be TypeScript. That's two languages and two builds to speed up code that was already fast enough.
 
-On day two I asked again: "Are we crazy for doing this in Typescript?"
+Later I asked again: "Are we crazy for doing this in Typescript?"
 
-Nope. Some effects match the reference bit for bit. The Sweeping Phaser passes all 85 of its test cases with zero tolerance.
+The tests said no. Some effects match the reference bit for bit. The Sweeping Phaser passes all 85 of its test cases with zero tolerance.
 
 Speed was the real weak spot. Every effect ran on the page's one thread, so a long reverb froze the app for a few seconds. Moving the effects to a Web Worker, the browser's version of a background thread, fixed that without rewriting them.
 
 TypeScript paid off in two places I didn't expect:
 
-- **Node runs it directly.** `node --test` runs all 5,038 tests with no build step and no test framework to install.
+- **Node runs it directly.** `node --test` runs the whole suite with no build step and no test framework to install.
 - **The same code runs outside the browser.** The MCP server (more on that below) is plain Node, so it uses the exact effect code the web app does.
 
 Browsers can also do a lot more than most people think. The [browser-2027](https://github.com/luruke/browser-2027) list on GitHub is a fun tour. Cool Edit Pro uses a handful of them:
@@ -84,9 +84,9 @@ Browsers can also do a lot more than most people think. The [browser-2027](https
 
 I ran a crew of three Claude models.
 
-- **Opus 5.5** ran the show. It planned each piece, wrote the briefs, reviewed every diff, and checked the result in Chrome.
-- **Sonnet 5.5** did the building. Each one got one slice (an effect, a dialog, a menu) in its own copy of the repo, so they didn't trip over each other.
-- **Haiku 5.5** wrote the commit messages, which is cheap work for a small model.
+- Opus 5.5 ran the show. It planned each piece, wrote the briefs, reviewed every diff, and checked the result in Chrome.
+- Sonnet 5.5 did the building. Each one got one slice (an effect, a dialog, a menu) in its own copy of the repo, so they didn't trip over each other.
+- Haiku 5.5 wrote the commit messages.
 
 The agents were fast, and I was the bottleneck. Every time one finished, it stopped and asked me what to do next. On day two I typed:
 
@@ -94,19 +94,14 @@ The agents were fast, and I was the bottleneck. Every time one finished, it stop
 
 From then on, Claude finished one effect, started the next, and only stopped for a decision that was mine to make. That evening I added "we should be running so many things at once." Then we hit the usage limit. Once it reset, I went to bed and told it to "churn hard all night."
 
-It did. I woke up to a pile of commits.
+I woke up to a pile of commits.
 
 > [!TIP] Write the lesson down where the agent will read it
-> Every time I corrected Claude ("instead of asking me to check, please check using Claude in Chrome"), it saved the rule to its project notes. By day four, it had stopped asking me to click things.
+> Every time I corrected Claude ("instead of asking me to check, please check using Claude in Chrome"), it saved the rule to its project notes. By the end, it had stopped asking me to click things.
 
 ## Borrowing the Claude Code creator's workflow
 
-On day three I asked Claude what it knew about how people at Anthropic work. Boris Cherny, who created Claude Code, shared his setup in [a thread on X](https://x.com/bcherny/status/2007179832300581177). The short version:
-
-1. **Plan first.** Agree on the plan, then let Claude build.
-2. **Run sessions in parallel.** Each one in its own checkout.
-3. **Give Claude a way to check its own work.** Tests, a linter, a browser.
-4. **Write down every mistake.** When Claude gets something wrong, add a rule so it doesn't happen twice.
+Partway through, I asked Claude what it knew about how people at Anthropic work. Boris Cherny, who created Claude Code, shared his setup in [a thread on X](https://x.com/bcherny/status/2007179832300581177): plan first, run sessions in parallel, give Claude a way to check its own work, and turn every mistake into a written rule.
 
 The project was already doing most of that, but it skipped plan mode for the big pieces. We wrote the loop into the repo: pick a slice, plan, brief, build, review, check in Chrome, ship, learn. Small slices just go. Anything that touches more than about 15 files waits for my "yes."
 
@@ -118,7 +113,7 @@ The suite has 5,038 tests today. Most check that an effect's output matches the 
 
 Did the tests catch everything? Ha. No.
 
-Day two, I added a dynamic Favorites menu, reloaded, and got a blank page:
+Then I added a dynamic Favorites menu, reloaded, and got a blank page:
 
 ```
 Uncaught ReferenceError: Cannot access 'favoritesEnabled' before initialization
@@ -130,7 +125,7 @@ That's why every change also got checked in a real browser, by Claude, before it
 
 ## Then it grew a Multitrack View
 
-The app also grew a Multitrack View with 128 tracks, a mixer, [track EQ](/web-audio-api-equalizer), scripts, batch processing, Frequency Analysis, and a help manual. Not bad for a voice-over recorder.
+The app also grew a Multitrack View with 128 tracks, a mixer, [track EQ](/web-audio-api-equalizer), scripts, batch processing, Frequency Analysis, and a help manual.
 
 ![The Multitrack View in the web app, with voice-over, effects, and music clips on four tracks and volume envelopes drawn across them](./cool-edit-pro-multitrack-view.png)
 
@@ -140,14 +135,14 @@ I started on the $20 Pro plan. By day two I'd burned through it and upgraded to 
 
 I went back through the session logs and added up every token:
 
-- **Opus 5.5:** about 9 million tokens generated, and 1.56 billion re-read from cache.
-- **Sonnet 5.5:** about 3 million tokens generated.
-- **Haiku 5.5:** a rounding error.
+- Opus 5.5: about 9 million tokens generated, and 1.56 billion re-read from cache.
+- Sonnet 5.5: about 3 million tokens generated.
+- Haiku 5.5: a rounding error.
 
-At API list prices, that's **roughly $900**, mostly Opus re-reading the project over and over. I paid for a plan.
+At API list prices, that's **roughly $900**, mostly Opus re-reading the project over and over. What I actually paid was the $20 Pro month and $100 for Max.
 
 > [!NOTE] Why so much reading?
-> Every time an agent takes a turn, it reads the conversation so far. A long session re-reads the same plan, the same files, and the same notes hundreds of times. Caching makes each read cheap, about a twentieth of the normal price, but about two billion cheap reads across all the models still add up.
+> Every time an agent takes a turn, it reads the conversation so far. A long session re-reads the same plan, the same files, and the same notes hundreds of times. Caching makes each read cheap, about a twentieth of the normal price, but about two billion cheap reads (Opus's 1.56 billion, plus Sonnet's and Haiku's) still add up.
 
 That bill is partly my fault. I ran a few super long sessions, because every time I cleared one, the coordinator forgot what we'd decided. So I kept going, and every turn re-read all of it.
 
@@ -155,19 +150,17 @@ Starting fresh early and often is the right habit. It just has to stop hurting. 
 
 ## An MCP server I didn't plan
 
-I pitched this on day two as "MCP (or AI) support could be fun too."
+I pitched this partway through as "MCP (or AI) support could be fun too."
 
 MCP (Model Context Protocol) is the standard way to hand an AI assistant new tools. The repo includes an MCP server that lets Claude run the app's own effects on WAV files on your computer. So I can say "run my Gump preset on this voice-over and normalize it to -3 dB," and Claude does it with the same code the web app uses, without opening a browser.
 
 ## Building an app with a crew of Claude agents
 
 1. **Get out of the way.** If every agent waits for your "go," you're the slowest part of the system.
-2. **Make Claude prove its work.** Tests catch logic. A browser catches the blank page.
+2. **Make Claude prove its work.** Every test passed the day I got the blank page. A check in a real browser would have caught it.
 3. **Keep an answer key.** If you're rebuilding something that already exists, record its real output first and test against that.
 4. **Save progress to a file.** Then you can clear the session after every push and lose nothing.
-5. **Watch the meter.** Parallel agents are fast and hungry. Pick the plan before you need it.
-
-One more thing from 2001. When the app crunches a long selection, the cursor turns into a Windows XP hourglass. I sent Claude a GIF of the real one until it matched.
+5. **Watch the meter.** Parallel agents burn through usage fast. Pick the plan before you need it.
 
 The code is on [GitHub](https://github.com/gregrickaby/cool-edit-pro), MIT licensed. Bug reports welcome.
 
