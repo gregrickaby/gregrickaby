@@ -36,7 +36,7 @@ Secrets go in `.env.local` (see `.env.example`).
 - `scripts/`: Node scripts run outside Next: the content build (`build-content.ts` and `content-build/`) and the post-deploy hooks. App code never imports from `scripts/`; scripts import by relative path with the `.ts` extension.
 - `lint/`: the repo's own Oxlint and Stylelint rules.
 - `tests/`: `unit/` mirrors the source folders; `e2e/` is Playwright; `helpers/` and `stubs/` support both.
-- `docs/`: `code-standards.md`, `error-triage.md` (for the `triage-errors` skill), and the ADRs.
+- `docs/`: `code-standards.md`, `architecture.md` (feature notes), `error-triage.md` (for the `triage-errors` skill), and the ADRs.
 
 ## Architecture
 
@@ -45,23 +45,19 @@ Secrets go in `.env.local` (see `.env.example`).
 - **Modified dates** ([ADR 0009](docs/adr/0009-modified-dates.md)). Bump a post's `modified` only for a rewrite, new sections, or corrected facts.
 - **Static by contract** ([ADR 0001](docs/adr/0001-static-by-contract.md)). Pages in `app/(site)/` must not read cookies, headers, or search params, or do uncached work; `ensureStatic = 'navigation'` fails the build if they do. Param routes (`[slug]`, `tag/[tag]`, `category/[category]`, `/search`) set `instant = false`, and links to them use `prefetch={true}`.
 - **404s and 410s** ([ADR 0002](docs/adr/0002-missing-path-404s.md), [ADR 0012](docs/adr/0012-gone-paths-410.md)). `proxy.ts` rewrites unknown post, tag, and category paths to a full 404. Add a new top-level route to `ROUTES` in `lib/missing-path.ts`. Removed pages with no replacement go in `lib/gone.ts` (a 410), never a redirect to `/`.
-- **Images.** Use `next/image`. The build writes `/_next/image` URLs and `srcset` into post HTML (`lib/images.ts`); HDR gain map JPEGs keep the original file for full-size views. A post with `featuredImage` needs `featuredImageAlt`, or the build fails. In Markdown, `#left` or `#right` on an image floats it beside the text.
+- **Feature notes.** Images, demos, reactions ([ADR 0013](docs/adr/0013-emoji-reactions.md)), Goodreads ([ADR 0004](docs/adr/0004-goodreads.md)), and the theme have their own rules in [docs/architecture.md](docs/architecture.md). Read its entry before touching one.
 - **Client islands.** Server Components by default. Client code lives in `components/islands/` and the error boundaries, and never fetches. Exceptions: the reaction buttons call a server action, and Copy as Markdown loads `/<slug>.md` on click.
 - **Markdown copies** ([ADR 0005](docs/adr/0005-markdown-copies-and-llms-txt.md)). Each post's source is served at `/<slug>.md` from `.generated/markdown.json` (keep it out of `content.json`) and listed in `/llms.txt`. `/robots.txt` and the `Content-Signal` header say search and AI answers yes, training no.
 - **Tags and categories** ([ADR 0008](docs/adr/0008-single-word-tags.md)): lowercase letters, digits, and hyphens. Reuse existing tags, and redirect a retired tag's URL.
-- **Demos.** A post places one with `<div data-demo="name"></div>` on its own line. Each post's demos live in `components/islands/demos/<slug>/`: `demos.tsx` (client components) and `registry.ts` (names and titles, readable by the server). Build them from `components/islands/demo-kit/` (`Plot`, `Controls`, `DemoButton`, `Slider`, `Caption`). Sound plays through `playNotes` in `components/islands/audio/sounds.ts`, and music through the NES-style player in `audio/chiptune.ts`. Run `npm run content -- --drafts` after adding one.
-- **Reactions** ([ADR 0013](docs/adr/0013-emoji-reactions.md)). Four emoji (`REACTIONS` in `lib/site.ts`), one per visitor, stored by `lib/reactions.ts` in SQLite at `LIKES_DB_PATH`. They are submit buttons and the Share menu is a native popover, so both work without JavaScript. Post pages never read the database, and never call a `'use cache'` function from a post page.
-- **Goodreads** ([ADR 0004](docs/adr/0004-goodreads.md)). `lib/goodreads.ts` scrapes "Currently Reading" in a `'use cache'` function. Keep `reactMaxHeadersLength: 0` in `next.config.ts`.
 - **Observability** ([ADR 0007](docs/adr/0007-observability.md)). App and lib code log through `lib/datadog/server.ts`, never `console`; it falls back to the console without `DD_API_KEY`. Logs carry no visitor IPs, raw headers, or query strings. Browser values inline at build time without `NEXT_PUBLIC_`.
 - **HTML injection** only in `components/prose.tsx`, `components/json-ld.tsx` (`serializeSchema`), and the theme script in `app/layout.tsx` (lint).
-- **Theme.** Color tokens use `light-dark()` in `app/styles/tokens.css`. A `theme` cookie, applied by an inline script before paint, sets `data-theme` on `<html>`.
 - **Site config.** Copy, nav, and links in `lib/site.ts`; old WordPress redirects in `lib/redirects.ts`; security headers and CSP in `lib/headers.ts`, matching what Cloudflare sends ([ADR 0006](docs/adr/0006-deploy.md)).
 
 ## Rules
 
 Read `docs/code-standards.md` before writing or reviewing code. It covers TypeScript, modules, naming, comments, styles, errors, tests, and the writing rules for UI copy, docs, and commits.
 
-Never use `NEXT_PUBLIC_` or UI libraries, commit plans (keep them in the session scratchpad or `.plans/`), or add commit trailers or co-authors. Ask before adding dependencies. Keep links, search, and reactions working without JavaScript.
+Never use `NEXT_PUBLIC_` or UI libraries, or commit plans (keep them in the session scratchpad or `.plans/`). Ask before adding dependencies. Keep links, search, and reactions working without JavaScript.
 
 ## Testing
 
@@ -69,7 +65,7 @@ Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. 
 
 ## Definition of done
 
-Work on an up-to-date `main` (`git switch main && git pull`). `npm run format:check` and `npm run check` pass, with coverage at 100%. Then the `code-review` skill reviews and fixes the diff, and `commit` pushes to `main`. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each push to `main`; watch it and fix a failure right away. Next task: `git pull`, then suggest `/clear`.
+Work on an up-to-date `main` (`git switch main && git pull`). `npm run format:check` and `npm run check` pass, with coverage at 100%. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each push to `main`.
 
 ## Deploy
 

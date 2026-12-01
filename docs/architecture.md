@@ -1,0 +1,9 @@
+# Architecture notes
+
+Rules for single features. Read the matching entry before changing one.
+
+- **Images.** Use `next/image`. The build writes `/_next/image` URLs and `srcset` into post HTML (`lib/images.ts`); HDR gain map JPEGs keep the original file for full-size views. A post with `featuredImage` needs `featuredImageAlt`, or the build fails. In Markdown, `#left` or `#right` on an image floats it beside the text.
+- **Demos.** A post places one with `<div data-demo="name"></div>` on its own line. Each post's demos live in `components/islands/demos/<slug>/`: `demos.tsx` (client components) and `registry.ts` (names and titles, readable by the server). Build them from `components/islands/demo-kit/` (`Plot`, `Controls`, `DemoButton`, `Slider`, `Caption`). Sound plays through `playNotes` in `components/islands/audio/sounds.ts`, and music through the NES-style player in `audio/chiptune.ts`. Run `npm run content -- --drafts` after adding one.
+- **Reactions** ([ADR 0013](adr/0013-emoji-reactions.md)). Four emoji (`REACTIONS` in `lib/site.ts`), one per visitor, stored by `lib/reactions.ts` in SQLite at `LIKES_DB_PATH`. They are submit buttons and the Share menu is a native popover, so both work without JavaScript. Post pages never read the database, and never call a `'use cache'` function from a post page.
+- **Goodreads** ([ADR 0004](adr/0004-goodreads.md)). `lib/goodreads.ts` scrapes "Currently Reading" in a `'use cache'` function. Keep `reactMaxHeadersLength: 0` in `next.config.ts`.
+- **Theme.** Color tokens use `light-dark()` in `app/styles/tokens.css`. A `theme` cookie, applied by an inline script before paint, sets `data-theme` on `<html>`.
