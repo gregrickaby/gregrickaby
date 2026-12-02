@@ -42,7 +42,6 @@ const nextConfig: NextConfig = {
     agentUpgrade: 'latest',
     // Runs the React Compiler natively instead of through Babel.
     turbopackRustReactCompiler: true,
-    turbopackGc: true,
     turbopackLazyDynamicImports: true,
     sri: {
       algorithm: 'sha256',
