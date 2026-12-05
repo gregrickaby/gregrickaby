@@ -45,7 +45,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@evilmartians/lefthook": "2.2.4",
+    "@evilmartians/lefthook": "2.3.1",
     "@next/playwright": "16.5.0",
     "@oxlint/plugins": "1.96.0",
     "@playwright/test": "1.65.2",
