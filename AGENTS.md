@@ -57,7 +57,7 @@ Secrets go in `.env.local` (see `.env.example`).
 
 Read `docs/code-standards.md` before writing or reviewing code. It covers TypeScript, modules, naming, comments, styles, errors, tests, and the writing rules for UI copy, docs, and commits.
 
-Never use `NEXT_PUBLIC_` or UI libraries, or commit plans (keep them in the session scratchpad or `.plans/`). Ask before adding dependencies. Keep links, search, and reactions working without JavaScript.
+Never use UI libraries, or commit plans (keep them in the session scratchpad or `.plans/`). Ask before adding dependencies. Keep links, search, and reactions working without JavaScript.
 
 ## Testing
 
