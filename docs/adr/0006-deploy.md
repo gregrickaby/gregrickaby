@@ -16,5 +16,5 @@ The site is a Node server (reactions, `/search`, runtime revalidation), so it ne
 
 ## Consequences
 
-- The origin answers on 443 with no Cloudflare in front when asked directly. Until the host firewall is narrowed to Cloudflare's published ranges (or moved to a tunnel), `cf-connecting-ip` can be forged and reaction counts are only best-effort ([0013](0013-emoji-reactions.md)).
+- The origin answered on 443 with no Cloudflare in front when asked directly, so `cf-connecting-ip` could be forged ([0013](0013-emoji-reactions.md)). Since 2026-12-10 requests reach the origin only through a Cloudflare Tunnel and the origin takes no direct connections, which closes that gap.
 - Browser RUM values inline at build time, so Coolify needs them set before a build.

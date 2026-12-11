@@ -17,7 +17,7 @@ Posts needed a way for readers to react. The site has no other database, no acco
 
 ## Consequences
 
-- Counts are best-effort, not a security boundary. Rotating addresses can inflate a count, requests with no forwarding header share one bucket, and there is no rate limit. Until the origin firewall is narrowed ([0006](0006-deploy.md)), `cf-connecting-ip` can be forged.
+- Counts are best-effort, not a security boundary. Rotating addresses can inflate a count, requests with no forwarding header share one bucket, and there is no rate limit. Since 2026-12-10 the origin is reachable only through a Cloudflare Tunnel ([0006](0006-deploy.md)), so `cf-connecting-ip` can no longer be forged by calling the origin directly.
 - The reactions database is the only file the app reads at request time.
 - Never call a `'use cache'` function from a post page: it makes every post's per-link prefetch render at runtime.
 - Production must set `LIKES_SALT`: unsalted IPv4 hashes can be reversed. The app logs a warning without it. The variables keep their `LIKES_` names, and `data-like-cue` keeps its name, since posts already use it.

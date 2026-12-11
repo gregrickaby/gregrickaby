@@ -69,7 +69,7 @@ Work on an up-to-date `main` (`git switch main && git pull`). `npm run format:ch
 
 ## Deploy
 
-Coolify builds `main` and runs `npm start` on port 3000 (health check `/api/health`), behind Cloudflare ([ADR 0006](docs/adr/0006-deploy.md)). After each deploy it purges the CDN and notifies search engines ([ADR 0014](docs/adr/0014-notify-search-engines-on-deploy.md)). The origin still answers direct requests, so `cf-connecting-ip` can be forged.
+Coolify builds `main` and runs `npm start` on port 3000 (health check `/api/health`), behind Cloudflare ([ADR 0006](docs/adr/0006-deploy.md)). After each deploy it purges the CDN and notifies search engines ([ADR 0014](docs/adr/0014-notify-search-engines-on-deploy.md)). Requests reach the origin only through a Cloudflare Tunnel; it takes no direct connections, so `cf-connecting-ip` comes from Cloudflare.
 
 ## Decisions
 
