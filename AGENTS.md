@@ -30,13 +30,13 @@ Secrets go in `.env.local` (see `.env.example`).
 
 ## Layout
 
-- `app/`: routes. `(site)/` holds every static page; `search/`, `geocities/` (an easter egg with no site shell; its metadata sets `noindex`, so keep it out of the robots.txt disallow list where crawlers couldn't read that), and the text routes (`feed.xml`, `llms.txt`, `md/`, `robots.txt`) sit outside it.
+- `app/`: routes. `(site)/` holds every static page; `search/`, `geocities/` (an easter egg with no site shell, `noindex` in its metadata, so never disallowed in robots.txt), and the text routes (`feed.xml`, `llms.txt`, `md/`, `robots.txt`) sit outside it.
 - `components/`: Server Components, each with its CSS Module beside it. `components/islands/` holds all client code: `audio/` (the sound engine, chiptune player, and tape decks), `demo-kit/`, and `demos/<slug>/`.
 - `lib/`: runtime code for the app. `lib/datadog/server.ts` is the logger.
 - `scripts/`: Node scripts run outside Next: the content build (`build-content.ts` and `content-build/`) and the post-deploy hooks. App code never imports from `scripts/`; scripts import by relative path with the `.ts` extension.
 - `lint/`: the repo's own Oxlint and Stylelint rules.
 - `tests/`: `unit/` mirrors the source folders; `e2e/` is Playwright; `helpers/` and `stubs/` support both.
-- `docs/`: `code-standards.md`, `architecture.md` (feature notes), `error-triage.md` (for the `triage-errors` skill), and the ADRs.
+- `docs/`: `code-standards.md`, `architecture.md` (feature notes), `post-review.md`, `error-triage.md` (for the `triage-errors` skill), and the ADRs.
 
 ## Architecture
 
@@ -85,10 +85,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 - Blockers: a page, link, search, or reaction breaks (with or without JavaScript), a draft or secret ships, or a log leaks visitor data.
 - Checks: `npm run format && npm run check`, coverage at 100%.
 - QA: each page the change touches, at `https://localhost:3000`.
-- Posts: when the diff touches a post or page under `public/content/`, read it in full and load `blog-voice` and `humanizer`.
-  - Voice: `blog-voice`'s self-check list. Every fact, number, and anecdote must come from Greg, the repo, or a source you checked.
-  - AI tells: `humanizer` sections A to E. Fix tells in new prose; in Greg's own sentences, flag instead of rewriting.
-  - SEO, from `seo-audit`'s "What to look for": a title under about 45 characters with the searched words first, a 140 to 155 character description with a concrete detail, a first paragraph that answers the title, `##` headings in searched words, alt text that says what's in each image, and links to related posts. Run `search-console.ts performance --by query --days 90` for the topic. Apply the best title or description and put the runner-up in the Fix column.
+- Posts: when the diff touches a post or page under `public/content/`, follow [docs/post-review.md](docs/post-review.md).
 
 ## Commits
 
