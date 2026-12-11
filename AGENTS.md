@@ -59,9 +59,11 @@ Read `docs/code-standards.md` before writing or reviewing code. It covers TypeSc
 
 Never use UI libraries, or commit plans (keep them in the session scratchpad or `.plans/`). Ask before adding dependencies. Keep links, search, and reactions working without JavaScript.
 
+Fix an obvious gap in the task's scope in the same change and report it; don't stop to ask. Ask only for real conflicts, dependencies, or design calls.
+
 ## Testing
 
-Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. Render server components with `tests/helpers/render-server.tsx` and build content with `tests/helpers/content.ts` plus `vi.mock('@/.generated/content.json')`. E2E builds the site and runs it with and without JavaScript, in CI only, inside the Playwright Docker image ([ADR 0016](docs/adr/0016-e2e-in-playwright-image.md)). Coverage is 100% (95% enforced): keep it at 100%.
+Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. Helpers are in `docs/code-standards.md` Tests. E2E builds the site and runs it with and without JavaScript, in CI only, inside the Playwright Docker image ([ADR 0016](docs/adr/0016-e2e-in-playwright-image.md)). Coverage is 100% (95% enforced): keep it at 100%.
 
 ## Definition of done
 

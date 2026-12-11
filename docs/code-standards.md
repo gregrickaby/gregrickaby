@@ -56,6 +56,7 @@ How code in this repo is written. `AGENTS.md` covers the architecture and what k
 
 ## Tests
 
+- Render server components with `tests/helpers/render-server.tsx`. Build content with `tests/helpers/content.ts` plus `vi.mock('@/.generated/content.json')`.
 - Unit tests live in `tests/unit/`, in folders that mirror the source (`tests/unit/lib/` for `lib/`, `tests/unit/islands/audio/` for `components/islands/audio/`). Component tests start with `// @vitest-environment happy-dom`.
 - Name tests by behavior: `it('falls back to the site description for a page without one')`.
 - Assert on output (rendered HTML, return values), not on which internal functions ran.
