@@ -65,7 +65,7 @@ Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. 
 
 ## Definition of done
 
-Work on an up-to-date `main` (`git switch main && git pull`). `npm run format:check` and `npm run check` pass, with coverage at 100%. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each push to `main`.
+Work on an up-to-date `main` (`git switch main && git pull`). `npm run format:check` and `npm run check` pass, with coverage at 100%. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each push to `main`, except pushes that change only Markdown outside `public/content/`, files under `docs/`, or files under `.claude/`.
 
 ## Deploy
 

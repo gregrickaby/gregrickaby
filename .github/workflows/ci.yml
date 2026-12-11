@@ -6,7 +6,8 @@ on:
   pull_request:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # PRs cancel their older runs; each push to main gets its own group, so none is replaced or cancelled.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -26,9 +27,48 @@ jobs:
       - run: npm run format:check
       - run: npm run check
 
+  # Changes to only Markdown outside public/content/, or files under docs/ or .claude/, skip the Playwright build.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            range="origin/${BASE_REF}...HEAD"
+          else
+            range="${BEFORE}..${SHA}"
+          fi
+          code=true
+          if [[ ! "$BEFORE" =~ ^0+$ || "$EVENT" = pull_request ]] && files=$(git diff --name-only "$range") && [ -n "$files" ]; then
+            code=false
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              # public/content/**/*.md is built into the site, so it counts as code.
+              case "$file" in
+                public/content/*) code=true ;;
+                *.md | docs/* | .claude/*) ;;
+                *) code=true ;;
+              esac
+            done <<< "$files"
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   # The Playwright image tag must match the installed @playwright/test, so read it from the lockfile.
   playwright-version:
     name: Playwright version
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -42,7 +82,8 @@ jobs:
 
   e2e:
     name: E2E (Playwright)
-    needs: playwright-version
+    needs: [changes, playwright-version]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     # Chromium and its system libraries ship in the image, so the job never touches apt.
     container:
