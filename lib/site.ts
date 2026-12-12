@@ -49,19 +49,21 @@ export const SITE = {
 /**
  * The books Greg is reading now, shown in the home page's "On my nightstand"
  * band (ADR 0004). Edit by hand when a book starts or ends; an empty list
- * hides the band.
+ * hides the band. Covers go in public/books/, named by Goodreads book id.
  */
 export const READING: readonly Book[] = [
   {
     title: 'Sword of Destiny',
     author: 'Andrzej Sapkowski',
     url: 'https://www.goodreads.com/book/show/257530408-sword-of-destiny',
+    cover: { src: '/books/257530408.jpg', width: 2400, height: 2400 },
   },
   {
     title: 'The Eye of the Bedlam Bride',
     series: 'Dungeon Crawler Carl, #6',
     author: 'Matt Dinniman',
     url: 'https://www.goodreads.com/book/show/125887685-the-eye-of-the-bedlam-bride',
+    cover: { src: '/books/125887685.jpg', width: 1600, height: 2560 },
   },
 ]
 

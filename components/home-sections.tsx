@@ -147,10 +147,10 @@ export function CurrentlyReading({ books }: { books: readonly Book[] }) {
               <Image
                 alt={`Cover of ${book.title}`}
                 className={styles.cover}
-                height={475}
+                height={book.cover.height}
                 sizes="96px"
-                src={book.cover}
-                width={316}
+                src={book.cover.src}
+                width={book.cover.width}
               />
             ) : null}
             <div>

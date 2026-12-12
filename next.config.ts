@@ -29,8 +29,6 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
     // 31 days. Cloudflare caches the result too (cache rule on /_next/image).
     minimumCacheTTL: 2678400,
-    // Book covers for the home page's "Currently reading" band (READING in lib/site.ts).
-    remotePatterns: [new URL('https://i.gr-assets.com/images/**')],
   },
   experimental: {
     agentUpgrade: 'latest',

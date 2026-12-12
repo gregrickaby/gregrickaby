@@ -13,8 +13,8 @@ In December 2026 Goodreads started answering that request with an AWS WAF bot ch
 ## Decision
 
 - The books live in `READING` in `lib/site.ts`, a hand-edited list of title, optional series, author, Goodreads link, and optional cover. Greg edits it when he starts or finishes a book.
+- Covers are files in `public/books/`, named by Goodreads book id, with their width and height in `READING`. Each cover shows at its own shape, so square audiobook covers aren't cropped.
 - The home page reads `READING` at build time and makes no request to Goodreads.
-- Covers stay on `i.gr-assets.com`, the host `next.config.ts` allows for `next/image`.
 - `next.config.ts` keeps `reactMaxHeadersLength: 0`. A page that revalidates at runtime otherwise stores the `Link` header with the page, so the `llms.txt` link repeats in every response.
 
 ## Consequences

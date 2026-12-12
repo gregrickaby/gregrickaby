@@ -140,6 +140,6 @@ export interface Book {
   series?: string
   author: string
   url: string
-  /** A cover on i.gr-assets.com, the host next.config.ts allows, ideally 475px tall. */
-  cover?: string
+  /** A cover in public/books/, at its own size, so square audiobook covers aren't cropped. */
+  cover?: { src: string; width: number; height: number }
 }
