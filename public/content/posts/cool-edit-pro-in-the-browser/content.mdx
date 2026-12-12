@@ -86,8 +86,8 @@ Speed was the real weak spot. Every effect ran on the page's one thread, so a lo
 
 TypeScript paid off in two places I didn't expect:
 
-- **Node runs it directly.** `node --test` runs the whole suite with no build step and no test framework to install.
-- **The same code runs outside the browser.** The MCP server (more on that below) is plain Node, so it uses the exact effect code the web app does.
+- Node runs it directly. `node --test` runs the whole suite with no build step and no test framework to install.
+- The same code runs outside the browser. The MCP server (more on that below) is plain Node, so it uses the exact effect code the web app does.
 
 Browsers can also do a lot more than most people think. (This site [makes its own 8-bit sound effects](/8-bit-sound-effects-with-the-web-audio-api).) The [browser-2027](https://github.com/luruke/browser-2027) list on GitHub is a fun tour. The app uses a handful of them:
 
@@ -174,11 +174,11 @@ MCP (Model Context Protocol) is the standard way to hand an AI assistant new too
 
 ## Five rules for a crew of Claude agents
 
-1. **Get out of the way.** If every agent waits for your "go," you're the slowest part of the system.
-2. **Make Claude prove its work.** Have it run the tests and look at the result in a real browser before anything ships.
-3. **Keep an answer key.** If you're rebuilding something that already exists, record its real output first and test against that.
-4. **Save progress to a file.** Then you can clear the session after every push and lose nothing.
-5. **Watch the meter.** Parallel agents burn through usage fast. Pick the plan before you need it.
+1. Get out of the way. If every agent waits for your "go," you're the slowest part of the system.
+2. Make Claude prove its work. Have it run the tests and look at the result in a real browser before anything ships.
+3. Keep an answer key. If you're rebuilding something that already exists, record its real output first and test against that.
+4. Save progress to a file. Then you can clear the session after every push and lose nothing.
+5. Watch the meter. Parallel agents burn through usage fast. Pick the plan before you need it.
 
 The code is on [GitHub](https://github.com/gregrickaby/cool-edit-pro), MIT licensed. Bug reports welcome.
 
