@@ -1,0 +1,283 @@
+---
+title: 'Multi-tenant Next.js on custom domains'
+slug: 'multi-tenant-nextjs'
+date: '2026-12-12T00:00:00'
+modified: '2026-12-12T00:00:00'
+type: 'post'
+draft: true
+description: 'How one Next.js 16 app serves seven radio station sites on seven custom domains, fully static and self-hosted, by routing on the Host header in proxy.ts.'
+featuredImage: './seven-faders-one-server.jpg'
+featuredImageAlt: 'A radio mixing console at night with seven faders lit in different colors, each cabled into one small server'
+categories: ['Code']
+tags: ['nextjs', 'tutorials', 'wordpress']
+---
+
+Seven radio stations. Seven WordPress installs. One VPS.
+
+That's where [Bluewater Broadcasting](https://bluewaterbroadcasting.com/)'s station sites lived until this week. Not WordPress Multisite, either: seven separate installs, mostly the same content, with small differences per station.
+
+I spent 15 years in radio, and I [still do voice-overs and production](/cool-edit-pro-in-the-browser) for Bluewater on the side. This week I moved their sites too. Here they are, all in Montgomery, Alabama:
+
+- [Bama Country 98.9](https://bamacountry.com/)
+- [News Talk 93.1](https://newstalk931.com/)
+- [Kiss 96.1](https://kiss961.com/)
+- [103.9 The Possum](https://1039thepossum.com/)
+- [104.9 The Gump](https://1049thegump.com/)
+- [107.1 The Vault](https://thevault1071.com/)
+- [Streamz 100.5](https://streamz100.com/)
+
+Go open two of them. Different logo, different colors, different shows, different domain.
+
+**Same Next.js 16 app.** Every page is prerendered at build time, and no page ever looks at the request.
+
+Before I built it, I went looking for the official way to do this. Next.js has a guide called [How to build multi-tenant apps in Next.js](https://nextjs.org/docs/app/guides/multi-tenant). Here's the whole thing:
+
+> If you are looking to build a single Next.js application that serves multiple tenants, we have built an example showing our recommended architecture.
+
+One sentence. The [example it links to](https://vercel.com/templates/next.js/platforms-starter-kit) covers tenants on subdomains, looked up at request time, hosted on Vercel. I needed the opposite on all three counts: custom apex domains, fully static, self-hosted.
+
+So this post is the guide I wanted. At the end I'll show you the scripts that moved the seven sites over, including one that refuses to do its job. On purpose.
+
+## How a request finds its station
+
+The whole architecture is four steps:
+
+1. A request arrives with a `Host` header, like `kiss961.com`.
+2. `proxy.ts` maps that host to a station id, `kiss961`.
+3. It rewrites `/air-staff/` to `/kiss961/air-staff/`. The visitor's URL doesn't change.
+4. `app/(site)/[station]/` already has that page, prerendered at build time.
+
+**The proxy is the only code that ever reads the host.** Everything after it is static HTML.
+
+> [!NOTE] Wait, isn't that middleware?
+> It was. From the [Proxy docs](https://nextjs.org/docs/app/getting-started/proxy): "Starting with Next.js 16, Middleware is now called Proxy to better reflect its purpose. The functionality remains the same." Same file at the project root, new name, and the exported function is `proxy`.
+
+## Map each host to a station
+
+One file owns the ids and the domains. I've trimmed `HOSTS` to three of the seven:
+
+```ts
+// lib/stations.ts
+export const SITE_IDS = [
+  'bamacountry',
+  'newstalk931',
+  'kiss961',
+  '1039thepossum',
+  '1049thegump',
+  'thevault1071',
+  'streamz100',
+] as const
+export type SiteId = (typeof SITE_IDS)[number]
+
+const HOSTS: Record<SiteId, StationHosts> = {
+  bamacountry: { live: ['bamacountry.com'] },
+  kiss961: { live: ['kiss961.com'] },
+  '1049thegump': { live: ['1049thegump.com'] },
+  // ...and four more
+}
+
+// 'kiss961.com' -> 'kiss961'
+const HOST_TO_STATION: ReadonlyMap<string, SiteId> = new Map(
+  SITE_IDS.flatMap((id) => HOSTS[id].live.map((host): [string, SiteId] => [host, id])),
+)
+
+export function getStationId(host: string, devStation?: string): SiteId | undefined {
+  const name = host.toLowerCase().replace(/:\d+$/, '') // drop the port
+  if (LOCAL_HOSTS.has(name)) return isStationId(devStation) ? devStation : DEFAULT_STATION
+  return HOST_TO_STATION.get(name)
+}
+```
+
+Each station has one production host, its apex. `www` isn't in the list: the CDN redirects it to the apex before the app ever sees it.
+
+What about `localhost`? It serves Bama Country by default, and a `DEV_STATION` environment variable picks a different station.
+
+## Route by host in `proxy.ts`
+
+The real file also handles redirects, old upload URLs, and an admin login, so this is trimmed to the routing:
+
+```ts
+// proxy.ts
+export function proxy(request: NextRequest) {
+  const host = request.headers.get('host') ?? request.nextUrl.host
+  const { pathname } = request.nextUrl
+  const station = getStationId(host, process.env.DEV_STATION)
+
+  // A host no station owns gets a plain-text 404
+  if (!station) return answerNotFound()
+
+  // An unknown post or page goes to the station's own 404 page
+  const path = isMissingPath(station, pathname) ? '/not-found/' : pathname
+
+  // kiss961.com/air-staff/ becomes /kiss961/air-staff/
+  return NextResponse.rewrite(new URL(`/${station}${path}`, request.url))
+}
+```
+
+Two things to notice.
+
+First, it does no slow work. The Proxy docs say it's "_not_ intended for slow data fetching", and this one doesn't fetch anything. The host lookup is a `Map`, and `isMissingPath` checks a list of paths the content build wrote to a JSON file.
+
+Second, the 404. `/kiss961/not-found/` is a real page whose only job is to call `notFound()`. Prerendering it records a 404 status with the station's full shell in the static HTML. A missing page on Kiss 96.1 still looks like Kiss 96.1.
+
+## Prerender every station with `generateStaticParams`
+
+The layout at `app/(site)/[station]/layout.tsx` does the rest. Trimmed again:
+
+```tsx
+// The build fails if any page under here reads the request
+export const ensureStatic = 'navigation'
+
+export function generateStaticParams() {
+  return getStationParams() // [{ station: 'bamacountry' }, { station: 'newstalk931' }, ...]
+}
+
+export async function generateMetadata({ params }: LayoutProps<'/[station]'>): Promise<Metadata> {
+  const station = await getRouteStation(params)
+  return {
+    metadataBase: new URL(getStationOrigin(station.slug)),
+    title: { default: station.name, template: `%s - ${station.name}` },
+  }
+}
+```
+
+Every page, layout, and route handler under `[station]` exports that same `generateStaticParams`. Seven ids in, seven copies of every page out.
+
+`ensureStatic = 'navigation'` is the contract. If a page under this layout reads cookies, headers, or search params, or does uncached work, the build fails. Cached work is still fine: the news headlines on each home page are fetched inside a `'use cache'` function ([Cache Components](https://nextjs.org/docs/app/getting-started/caching)) with `cacheLife({ revalidate: 600, expire: 86400 })`, and the page stays static.
+
+Now look at `metadataBase`. Where does the origin come from?
+
+```ts
+export function getStationOrigin(id: SiteId): string {
+  return `https://${HOSTS[id].live[0]}` // the apex, known at build time
+}
+```
+
+From the same list of hosts. Every absolute URL in the app goes through this one function: the canonical URL, `og:url`, sitemap entries, the `Sitemap:` line in robots, feed links, and JSON-LD ids.
+
+> [!WARNING] Don't read the host in a page
+> It's so tempting. You need an absolute URL, the request knows the domain, and `headers()` is right there.
+>
+> A page that reads the request turns dynamic, and it does it without any warning. Read the origin from the request and _every_ page on _every_ station renders per request. That's why the layout has `ensureStatic`: now the build tells me.
+>
+> The app already knows every domain it will ever serve. Use the list.
+
+## Per-station robots.txt, sitemap, and icons
+
+Here's a question that took me a minute: where does `robots.txt` go?
+
+Not in `public/`. A file in `public/` is the same file on all seven domains, and each station's robots needs its own `Sitemap:` line. So every file like that is a route handler under `[station]`:
+
+```ts
+// app/(site)/[station]/robots.txt/route.ts
+export function generateStaticParams() {
+  return getStationParams()
+}
+
+export async function GET(_request: Request, { params }: RouteContext<'/[station]/robots.txt'>) {
+  const station = await getRouteStation(params)
+  return new Response(buildRobotsTxt(station.slug), {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  })
+}
+```
+
+Yes, that's a folder named `robots.txt`. The same pattern serves `/sitemap.xml`, `/share.png`, `/manifest.webmanifest`, the four icons, and the RSS feed at `/feed/`. They all prerender, once per station.
+
+The dotted paths sit in an allowlist called `STATION_FILES`. The proxy rewrites those and answers 404 for any other path with a dot in it.
+
+## Per-station config and shared content
+
+Each station has two things of its own. The first is a config file. Here's part of The Gump's:
+
+```ts
+// lib/station-configs/1049thegump.ts
+export const GUMP1049: Station = {
+  slug: '1049thegump',
+  name: '104.9 The Gump',
+  tagline: "Montgomery's Alternative Station",
+  logo: { src: '/images/1049thegump/the-gump.png', width: 1016, height: 441 },
+  stream: 'https://cast.streamkast.co/wgmpfm',
+  headline: { title: 'Loudwire', url: 'https://loudwire.com/feed/', source: 'loudwire.com' },
+  // ...nav, schedule, socials, analytics, ads
+}
+```
+
+This is where "small differences per station" lives. The headline panel on The Gump's home page pulls from Loudwire. Kiss 96.1 gets Billboard, The Vault gets Ultimate Classic Rock, and both country stations get The Boot. News Talk 93.1 has eight shows on its weekday schedule, and The Gump has two. The Possum, The Gump, and The Vault are voice-tracked with no studio, so their configs leave out the phone line and their headers show no number.
+
+Colors work the same way. The layout sets `data-station` on a wrapper `div`, and the CSS picks that station's theme from it.
+
+The second thing is a content folder, `content/<id>/`, full of Markdown. A build script renders it all into JSON files keyed by station, so nothing reads the filesystem at request time.
+
+And "mostly the same content"? That's `content/shared/posts/`. A shared post's `stations` frontmatter says where it goes: `all`, or a list of ids. Leave it out, or name an id that doesn't exist, and the build fails. Write a post once, and it builds into every station it names.
+
+The build also fails if a station has nothing to render, because an empty `generateStaticParams` fails `next build`.
+
+## Three ways to serve the wrong station
+
+Each of these has a guard now.
+
+**A station id in the URL.** Inside the app, Kiss 96.1's pages live under `/kiss961/`. A request whose first path segment is a station id could reach the `[station]` segment directly, and put a Kiss 96.1 page on `bamacountry.com`. So the proxy answers 404 when the first segment is a station id, and the content build rejects a post slug that matches one.
+
+**The root `not-found.tsx`.** Next adds the root not-found to every page's payload. Give it a station's shell, and that station's markup ships inside the other six. So the root one is bare, and each station gets its 404 from the `/not-found/` trick above.
+
+**A redirect that's true for one station.** This one got me. The shared redirects file applies to every host. The first warm run with a real Host header found News Talk's `/about/contact/` answering a 301 to Bama Country's `/contact/`. Now that file only holds rules that are true for all seven. A redirect for one station is a Markdown file in that station's content with a `linksTo` field.
+
+## Moving seven WordPress sites, one at a time
+
+Four scripts moved each station, run in the same order every time.
+
+**Inventory.** A script read each site's public REST API (`/wp-json/wp/v2/posts` and `pages`), plus the home page for menus and SEO tags, and wrote it all to one Markdown file. Anonymous requests, one at a time, with a 250 ms wait before each. The sites were still live.
+
+**Archive.** Some of what I needed isn't public: the full export, and every form entry. How many entries? Bama Country alone had 24,908 in 71 forms. Across all seven sites it was 42,407 entries in 359 forms. (Streamz had none.) There was no Gravity Forms CLI on the server, so the export is a PHP file that wp-cli runs for me:
+
+```bash
+remote_tmp=$(ssh -o BatchMode=yes "$ssh_target" 'mktemp -d')
+q_tmp=$(printf %q "$remote_tmp")
+ssh -o BatchMode=yes "$ssh_target" "mkdir -m 700 $q_tmp/wxr"
+scp -q "$here/archive/export.php" "$ssh_target:$remote_tmp/export.php"
+ssh -o BatchMode=yes "$ssh_target" "cd $remote_wp && wp export --dir=$q_tmp/wxr --quiet"
+ssh -o BatchMode=yes "$ssh_target" "cd $remote_wp && wp eval-file $q_tmp/export.php $q_tmp/forms"
+scp -q -r "$ssh_target:$remote_tmp/wxr" "$ssh_target:$remote_tmp/forms" "$dest/"
+```
+
+Make a temp folder, upload the PHP, run `wp export` and `wp eval-file`, copy the results home. A `trap` deletes the temp folder on the way out. (I left the error handling out of that snippet.)
+
+And here's the part that refuses to do its job:
+
+```bash
+# Refuse a dest inside a git work tree: the archive holds entrant data.
+probe=$dest
+while [ ! -d "$probe" ]; do probe=$(dirname "$probe"); done
+if git -C "$probe" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "failed: dest is inside a git work tree" >&2
+  exit 1
+fi
+```
+
+Those CSVs hold personal data from real people who filled out a form. One careless `git add .` and it's in a repo's history. So the script checks first, and says no.
+
+**Import.** A third script turned posts and pages from the REST API into Markdown with [turndown](https://github.com/mixmark-io/turndown), and copied images and files into each station's folders. Images wider than 1600px got shrunk, and every `<img>` kept its real `width` and `height` so nothing shifts on load. Not everything came over: Featured posts and published pages only. Bama Country was 13 posts, 4 pages, and 40 photos. The Possum was 2 posts and 6 pages.
+
+**URL check.** Before each cutover, while WordPress was still up, a script saved every old URL from the sitemaps. Then I learned sitemaps leave things out. Search Console knew 26 URLs for News Talk 93.1, and 12 of them were missing from its sitemaps. So the snapshot takes a Search Console export too. After cutover, the same script requests every old path from the new app and prints `ok` or the mismatches.
+
+> [!WARNING] Node's `fetch` drops your `Host` header
+> To test News Talk on `localhost`, the check sends `Host: newstalk931.com`. I did that with `fetch`, and every request hit the default station instead, because Node's `fetch` drops a custom `Host`. `curl` with the same header got the right site. The tools use `node:http` and `node:https` now. The first run with the real header is what found that contact redirect.
+
+All of it sat under a runbook with two parts: content and config on a branch, then the cutover. One rule kept it honest: if a step was missing, add it before closing that station.
+
+Bama Country went first, on December 10, and Kiss 96.1 followed the same day. Its DNS move answered 502 for 10 to 15 minutes while the certificate sorted itself out. The runbook got a new line: move DNS while the build runs, so the first deploy gets the certificate. The Possum, The Gump, and Streamz went live on December 11.
+
+When all seven were live, I deleted the tooling from the repo.
+
+## Multi-tenant checklist
+
+- Read the host in one place. `proxy.ts` maps it and rewrites, and nothing after it touches the request.
+- Fix origins at build time. You already have the list of domains, so build every absolute URL from it.
+- Make the build enforce it. `ensureStatic = 'navigation'` catches the page that went dynamic.
+- Serve per-station files from route handlers. One `robots.txt` in `public/` is the same on every domain.
+- Send the real `Host` when you test. Then check that your HTTP client sent it.
+
+The repo is private, so the snippets above are trimmed.
+
+Seven radio stations. One Next.js app. And on a DreamHost VPS, seven WordPress installs that stay up for 30 days, just in case.
