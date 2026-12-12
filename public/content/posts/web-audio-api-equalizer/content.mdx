@@ -21,7 +21,7 @@ There it is. The bass bounces on the left, the rhythm and melody dance in the mi
 
 That song is the chiptune from my post on [8-bit sound effects with the Web Audio API](/8-bit-sound-effects-with-the-web-audio-api), and it turns out to be a perfect test track. Every part lives on its own channel, so you can switch parts off and see exactly where each one sits.
 
-By the end of this post you'll have a ten-band equalizer built from one `AnalyserNode` and ten `BiquadFilterNode`s, with sliders, presets, and a curve that shows what it's doing. And then I'm going to ask you to delete the melody using only the sliders. You can't. I'll tell you why.
+Those bars come from one `AnalyserNode`. Add ten `BiquadFilterNode`s and you have a graphic equalizer, with sliders, presets, and a curve that shows what it's doing. Then try to delete the melody using only the sliders. You can't. I'll tell you why.
 
 ## Seeing sound with an `AnalyserNode`
 
@@ -143,8 +143,6 @@ Now press **Turn it all up**.
 > The fix is the **Preamp** slider. It's one gain node at the front of the chain that turns everything down before the filters turn it back up. Pull it down until the warning goes away, and the crunch goes with it. Real stereos have the same knob, and it's why sound engineers say "cut before you boost."
 
 ## Can you delete the melody?
-
-OK, I promised you a challenge.
 
 Every note in the melody of this song falls between E5 and G6: 659 Hz to 1,568 Hz. That's the 500, 1k, and 2k bands. So if you cut those three bands all the way down, the melody should vanish.
 
