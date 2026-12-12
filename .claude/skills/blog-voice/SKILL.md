@@ -38,7 +38,7 @@ Every technical post should have play built in, not sprinkled on.
 3. **Build a mental model with a physical analogy** before code: "a bunch of guitar pedals connected by cables." "It's the audio version of making pixels bigger."
 4. **Start from the smallest thing that works**, then add one idea per section. Each section answers the question the last one raised.
 5. **Name the trap.** Show the bug you actually hit and why: "here's the trap I fell into." Readers trust a post that admits a wrong turn.
-6. **Plant a payoff.** A secret, an easter egg, or a promise early ("Like it ten times and... well, you'll see") that a later section pays off ("OK, I promised you a secret.").
+6. **Plant a payoff.** A secret, an easter egg, or a promise early ("Like it ten times and... well, you'll see") that a later section pays off. Pay it off by delivering it, not by announcing it.
 7. **End on a callback** to the opening, not a summary. "Now go hover over some links. _Tick, tick, tick._"
 
 Keep it earned. One joke that lands beats three that wink. Whimsy never replaces the explanation; it carries it.
@@ -133,6 +133,7 @@ Older posts on this site have patterns the current rules forbid. Don't copy them
 - Bold on several sentences per section, ALL CAPS for emphasis, `Lol!`.
 - "Additionally", "As an aside", "Please note", "TL;DR" blocks.
 - "What I'd tell you before you..." and similar advice-column headings. Never write them.
+- "OK, I promised you..." or any line that announces a payoff. Greg uses it too often.
 
 ## Writing rules
 
