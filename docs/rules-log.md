@@ -8,3 +8,10 @@ One entry per rule added to this repo's `AGENTS.md` or skills because of a mista
 - Where: `AGENTS.md` Rules, `docs/post-review.md`. Scope: follow-up fixes inside the current task.
 - Added 2026-11-03 as a memory, moved here 2026-12-11. Status: trial. Last checked: never. Evidence: none yet.
 - Incident: issue 264: "just work without asking me 500 questions". 2026-11-10: "i expected you to fix the audit results, not stop."
+
+## hygiene commits without asking
+
+- Rule: After validating, `hygiene` runs `code-review` and `commit` without asking.
+- Where: `.claude/skills/hygiene/SKILL.md`. Scope: the end of a hygiene run
+- Added 2026-12-11. Status: trial. Last checked: never. Evidence: none yet.
+- Incident: Hands-off audit 2026-12-11: the skill waited for approval the global workflow no longer needs. Greg: "make sure they're following along and don't override"

@@ -77,4 +77,4 @@ Report in this order, briefly:
 4. Review findings: `N findings: …`, then a table of `#`, File, Line, Severity (Blocker, Suggestion, Question), Finding, Fix.
 5. What you left alone on purpose.
 
-Validate with `npm run format && npm run check 2>&1 | tail -40`, coverage at 100%. Then run `code-review` and `commit` once the user approves.
+Validate with `npm run format && npm run check 2>&1 | tail -40`, coverage at 100%. Then run `code-review` and `commit` without asking.
