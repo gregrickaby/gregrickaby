@@ -209,7 +209,33 @@ Colors work the same way. The layout sets `data-station` on a wrapper `div`, and
 
 The second thing is a content folder, `content/<id>/`, full of Markdown. A build script renders it all into JSON files keyed by station, so nothing reads the filesystem at request time.
 
-And "mostly the same content"? That's `content/shared/posts/`. A shared post's `stations` frontmatter says where it goes: `all`, or a list of ids. Leave it out, or name an id that doesn't exist, and the build fails. Write a post once, and it builds into every station it names.
+And "mostly the same content"? That's `content/shared/posts/`.
+
+### One promotion, seven stations
+
+On WordPress, a promotion across the network meant the same post written seven times, on seven dashboards, with seven expiration dates to set.
+
+Now it's one Markdown file in `content/shared/posts/`:
+
+```md
+---
+title: 'Win tickets to the holiday concert'
+stations: all
+start: '2026-12-15 06:00'
+end: '2026-12-22 12:00'
+pinned: true
+form: contest
+---
+```
+
+Here's what each line does:
+
+- `stations` says where it goes: `all`, or a list like `['kiss961', '1049thegump']`. The post builds into each of those stations, inside that station's shell, logo, and colors.
+- `start` and `end` set the window, in Central time. Outside it, `proxy.ts` answers 404, and the edge cache only holds that answer for a minute. Nobody has to unpublish anything.
+- `pinned` puts it in each station's home page band, unless that station has pinned a newer post of its own.
+- `form: contest` adds an entry form. Each entry is saved with the station it came from, and the form stops taking entries when the window closes.
+
+The build guards it too. A missing `stations`, an id that doesn't exist, or a slug that collides with one station's own post fails the build. The promotion can't land on the wrong station.
 
 The build also fails if a station has nothing to render, because an empty `generateStaticParams` fails `next build`.
 
