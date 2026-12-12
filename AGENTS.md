@@ -67,7 +67,7 @@ Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. 
 
 ## Definition of done
 
-Work on an up-to-date `main` (`git switch main && git pull`). `npm run format:check` and `npm run check` pass, with coverage at 100%. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each push to `main`, except pushes that change only Markdown outside `public/content/`, files under `docs/`, or files under `.claude/`.
+Work on a branch up to date with `main` (`git fetch && git switch -c <branch> origin/main`). `npm run format:check` and `npm run check` pass, with coverage at 100%. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each push to `main`, except pushes that change only Markdown outside `public/content/`, files under `docs/`, or files under `.claude/`.
 
 ## Deploy
 
@@ -93,7 +93,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 `commit` reads this section.
 
-- Push to `main`. If the branch isn't `main`, stop and report.
+- Ships by PR: work on a branch (`issue-<n>` for an issue), open a PR with `gh pr create`, and never commit or push to `main`. Greg reviews and merges. CI runs on each PR.
 - Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `chore`, `content`. Each post's content goes in its own commit.
 - Drafts: before pushing, run `git diff origin/main -- public/content/ | grep -n '^[-+]draft:'` and check every new post's frontmatter. If a commit removes `draft: true`, or adds a post without it, and the arguments don't say "publish <slug>" for that post, don't push. Report the post so the main session can ask Greg.
 
