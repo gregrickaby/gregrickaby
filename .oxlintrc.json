@@ -125,7 +125,7 @@
       }
     },
     {
-      "files": ["scripts/**/*.ts", "lib/datadog/server.ts"],
+      "files": ["scripts/**/*.ts"],
       "rules": { "no-console": "off" }
     }
   ]

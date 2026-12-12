@@ -6,7 +6,7 @@ The global `triage-errors` skill reads this file. It holds what's specific to gr
 
 - Datadog service: `gregrickaby`. The org also holds reddit-viewer, so filter every query to this service.
 - Coolify app: `gregrickaby`, UUID `y998hjxu9uor06xecbjnht8l`.
-- Datadog has browser RUM and logs, server logs over HTTP intake (`lib/datadog/server.ts`), and APM traces (`dd-trace` preloaded by `npm start`, sent to the "Datadog Agent" Coolify service). Datadog went live on 2026-10-27. See [ADR 0007](adr/0007-observability.md).
+- Datadog has browser RUM and logs, server logs over HTTP intake (`lib/logger.ts`, from `@gregrickaby/next-datadog`), and APM traces (`dd-trace` preloaded by `npm start`, sent to the "Datadog Agent" Coolify service). Datadog went live on 2026-10-27. See [ADR 0007](adr/0007-observability.md).
 - Heartbeat: `instrumentation.ts` logs one at startup and every 15 minutes. About 96 a day means the intake key works. A gap means the app was down or the key broke.
 
 ## Cloudflare filters
@@ -21,7 +21,6 @@ The global `triage-errors` skill reads this file. It holds what's specific to gr
 
 ## Known non-issues
 
-- `Uncaught "Script error."` with no stack, from in-app browsers or Mobile Safari (injected scripts).
 - View transition aborts: "Viewport size changed", "Prepaint layout check failed", "Transition was aborted because of invalid state".
 - A single `UnrecognizedActionError` within minutes of a deploy (a tab left open across it, usually on a reaction button).
 - A lone `Minified React error #419` from one device. It's a watch item unless it repeats or a server error matches.

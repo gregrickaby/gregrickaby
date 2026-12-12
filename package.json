@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "npm run content -- --drafts && (node scripts/build-content.ts --drafts --watch & trap 'kill $!' EXIT; next dev --experimental-https)",
     "build": "npm run content && npm run css:types && next build",
-    "start": "NODE_OPTIONS='--require dd-trace/init' next start",
+    "start": "NODE_OPTIONS=\"$NODE_OPTIONS --require dd-trace/init\" next start",
     "content": "node scripts/build-content.ts",
     "purge-cdn": "node scripts/purge-cdn.ts",
     "indexnow": "node scripts/indexnow.ts",
@@ -36,6 +36,7 @@
     "@datadog/browser-logs": "^7.21.0",
     "@datadog/browser-rum-nextjs": "^7.21.0",
     "@datadog/browser-rum-slim": "^7.21.0",
+    "@gregrickaby/next-datadog": "^1.0.0",
     "dd-trace": "^6.28.0",
     "next": "16.5.1",
     "react": "19.3.1",

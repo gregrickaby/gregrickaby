@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { errorFields } from '@gregrickaby/next-datadog/server'
 
-import { errorFields, logger } from '@/lib/datadog/server'
 import { isGonePath } from '@/lib/gone'
+import { logger } from '@/lib/logger'
 import { isMissingPath } from '@/lib/missing-path'
 
 /** A path no route matches, so app/not-found.tsx renders it, shell and all. */

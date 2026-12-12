@@ -21,7 +21,9 @@ describe('reactToPost without a database', () => {
     expect(await reactToPost(before, data)).toBe(before)
     expect(log).toHaveBeenCalledWith(
       'Could not save a reaction',
-      expect.objectContaining({ error: expect.any(String) }),
+      expect.objectContaining({
+        error: expect.objectContaining({ message: expect.any(String), kind: 'Error' }),
+      }),
     )
   })
 })

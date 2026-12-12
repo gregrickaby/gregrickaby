@@ -32,7 +32,7 @@ Secrets go in `.env.local` (see `.env.example`).
 
 - `app/`: routes. `(site)/` holds every static page; `search/`, `geocities/` (an easter egg with no site shell, `noindex` in its metadata, so never disallowed in robots.txt), and the text routes (`feed.xml`, `llms.txt`, `md/`, `robots.txt`) sit outside it.
 - `components/`: Server Components, each with its CSS Module beside it. `components/islands/` holds all client code: `audio/` (the sound engine, chiptune player, and tape decks), `demo-kit/`, and `demos/<slug>/`.
-- `lib/`: runtime code for the app. `lib/datadog/server.ts` is the logger.
+- `lib/`: runtime code for the app. `lib/logger.ts` is the shared logger, built with `@gregrickaby/next-datadog`.
 - `scripts/`: Node scripts run outside Next: the content build (`build-content.ts` and `content-build/`) and the post-deploy hooks. App code never imports from `scripts/`; scripts import by relative path with the `.ts` extension.
 - `lint/`: the repo's own Oxlint and Stylelint rules.
 - `tests/`: `unit/` mirrors the source folders; `e2e/` is Playwright; `helpers/` and `stubs/` support both.
@@ -49,7 +49,7 @@ Secrets go in `.env.local` (see `.env.example`).
 - **Client islands.** Server Components by default. Client code lives in `components/islands/` and the error boundaries, and never fetches. Exceptions: the reaction buttons call a server action, and Copy as Markdown loads `/<slug>.md` on click.
 - **Markdown copies** ([ADR 0005](docs/adr/0005-markdown-copies-and-llms-txt.md)). Each post's source is served at `/<slug>.md` from `.generated/markdown.json` (keep it out of `content.json`) and listed in `/llms.txt`. `/robots.txt` and the `Content-Signal` header say search and AI answers yes, training no.
 - **Tags and categories** ([ADR 0008](docs/adr/0008-single-word-tags.md)): lowercase letters, digits, and hyphens. Reuse existing tags, and redirect a retired tag's URL.
-- **Observability** ([ADR 0007](docs/adr/0007-observability.md)). App and lib code log through `lib/datadog/server.ts`, never `console`; it falls back to the console without `DD_API_KEY`. Logs carry no visitor IPs, raw headers, or query strings. Browser values inline at build time without `NEXT_PUBLIC_`.
+- **Observability** ([ADR 0007](docs/adr/0007-observability.md)). App and lib code log through `lib/logger.ts` (from `@gregrickaby/next-datadog`), never `console`; it falls back to the console without `DD_API_KEY`. Logs carry no visitor IPs, raw headers, or query strings. Browser values inline at build time without `NEXT_PUBLIC_`.
 - **HTML injection** only in `components/prose.tsx`, `components/json-ld.tsx` (`serializeSchema`), and the theme script in `app/layout.tsx` (lint).
 - **Site config.** Copy, nav, and links in `lib/site.ts`; old WordPress redirects in `lib/redirects.ts`; security headers and CSP in `lib/headers.ts`, matching what Cloudflare sends ([ADR 0006](docs/adr/0006-deploy.md)).
 

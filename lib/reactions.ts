@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
-import { logger } from './datadog/server'
+import { logger } from './logger'
 import { buildEmptyCounts, isReactionId, type ReactionId } from './site'
 
 /**

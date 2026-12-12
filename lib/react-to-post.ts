@@ -1,9 +1,10 @@
 'use server'
 
 import { headers } from 'next/headers'
+import { errorFields } from '@gregrickaby/next-datadog/server'
 
 import { getPost } from './content'
-import { errorFields, logger } from './datadog/server'
+import { logger } from './logger'
 import { countReactions, getVisitorReaction, hashVisitor, toggleReaction } from './reactions'
 import { buildEmptyCounts, isReactionId, type ReactionId } from './site'
 

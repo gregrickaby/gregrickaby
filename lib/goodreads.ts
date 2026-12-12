@@ -1,8 +1,9 @@
 import 'server-only'
 
 import { cacheLife } from 'next/cache'
+import { errorFields } from '@gregrickaby/next-datadog/server'
 
-import { errorFields, logger } from './datadog/server'
+import { logger } from './logger'
 import { SITE } from './site'
 
 /** A book on Greg's Goodreads "currently-reading" shelf. */

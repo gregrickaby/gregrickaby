@@ -12,6 +12,8 @@ export default defineConfig({
   test: {
     // Node by default; component tests opt into a DOM with `// @vitest-environment happy-dom`.
     environment: 'node',
+    // The package imports `server-only`; inlining lets the alias above stub it.
+    server: { deps: { inline: [/@gregrickaby\/next-datadog/] } },
     include: ['tests/unit/**/*.test.{ts,tsx}'],
     // Blank out what a developer's shell may export, so tests match CI: with
     // DD_API_KEY set, test logs would go to Datadog instead of the console.
@@ -31,6 +33,8 @@ export default defineConfig({
       provider: 'v8',
       include: [
         'lib/**/*.{ts,tsx}',
+        'instrumentation.ts',
+        'instrumentation-client.ts',
         'app/**/*.{ts,tsx}',
         'components/**/*.{ts,tsx}',
         'scripts/content-build/**/*.ts',
