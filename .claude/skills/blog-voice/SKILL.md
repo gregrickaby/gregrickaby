@@ -85,6 +85,7 @@ Rules for each demo:
 - Titles are short imperative verb phrases: "Build a square wave", "Write a sound", "Hear the click", "Crunch the noise".
 - Let readers break things on purpose. Editable values, presets, a way to reset, and output they can copy (the notes demo prints code you can paste into `SOUNDS`).
 - The surrounding prose must still make sense without JavaScript, because the post prerenders and the demo is a client island.
+- A caption or badge shows only state the reader caused ("Clipping!" after they boost every band). No decorative labels, status pills, or anything that pulses on its own.
 
 Mechanics follow `AGENTS.md` ("Demos"): `<div data-demo="name"></div>` on its own line in the post, components in `components/islands/demos/<slug>/demos.tsx`, names and titles in `registry.ts`, built from `components/islands/demo-kit/` (`Plot`, `Controls`, `DemoButton`, `Slider`, `Caption`). Sound goes through `playNotes`. Run `npm run content -- --drafts` after adding a demo. Put pure helpers (wave math, formatters) in exported functions so unit tests can cover them.
 
@@ -110,7 +111,7 @@ tags: ['tutorials', 'javascript']                  # reuse existing tags; lowerc
 ---
 ```
 
-1. Hook (2-5 short paragraphs): scene or action, the surprise, what we're about to take apart.
+1. Hook (2-5 short paragraphs): scene or action, the surprise, the problem we're about to take apart. Name the problem, not the list of sections.
 2. Sections, `##` in sentence case. Mix plain labels with questions or playful phrasing: "The world's smallest synthesizer", "Why square waves sound like Nintendo", "The browser doesn't trust you (and that's good)".
 3. Payoff section if one was planned.
 4. Practical lessons, then a link to the code.
@@ -134,6 +135,8 @@ Older posts on this site have patterns the current rules forbid. Don't copy them
 - "Additionally", "As an aside", "Please note", "TL;DR" blocks.
 - "What I'd tell you before you..." and similar advice-column headings. Never write them.
 - "OK, I promised you..." or any line that announces a payoff. Greg uses it too often.
+- Roadmap lines: "At the end I'll cover...", "Two things to notice.", "In the next section...". Don't tell the reader what's coming. Get there.
+- Bold labels at the start of a list item or paragraph ("**Inventory.**", "**Get out of the way.**"). Use a `###` heading, or let the first sentence name the thing. Bold button names in demo steps ("press **Octaves**") are fine.
 
 ## Writing rules
 
@@ -160,4 +163,5 @@ Follow `docs/code-standards.md` ("Writing"): straight quotes, no em dashes, sent
 - Is there at least one honest "I got this wrong" or "I didn't know"?
 - Does the ending call back to the opening?
 - Any emoji, em dashes, curly quotes, Title Case headings, or banned words?
+- Any bold run-in labels or lines that announce what's coming?
 - Would the post still read well with JavaScript off?
