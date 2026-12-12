@@ -37,8 +37,6 @@ Before I built it, I went looking for the official way to do this. Next.js has a
 
 One sentence. The [example it links to](https://vercel.com/templates/next.js/platforms-starter-kit) covers tenants on subdomains, looked up at request time, hosted on Vercel. I needed the opposite on all three counts.
 
-So this post is the guide I wanted. At the end I'll cover the scripts that moved the seven sites over, and how I checked every old URL against the new app.
-
 ## How a request finds its station
 
 The whole architecture is four steps:
@@ -128,11 +126,9 @@ export const config = {
 }
 ```
 
-Two things to notice.
+It does no slow work. The Proxy docs say it's "_not_ intended for slow data fetching", and this one doesn't fetch anything. The host lookup is a `Map`, and `isMissingPath` checks a list of paths the content build wrote to a JSON file.
 
-First, it does no slow work. The Proxy docs say it's "_not_ intended for slow data fetching", and this one doesn't fetch anything. The host lookup is a `Map`, and `isMissingPath` checks a list of paths the content build wrote to a JSON file.
-
-Second, the 404. `/kiss961/not-found/` is a real page whose only job is to call `notFound()`. Prerendering it records a 404 status with the station's full shell in the static HTML. A missing page on Kiss 96.1 still looks like Kiss 96.1, and it's a real 404:
+Then there's the 404. `/kiss961/not-found/` is a real page whose only job is to call `notFound()`. Prerendering it records a 404 status with the station's full shell in the static HTML. A missing page on Kiss 96.1 still looks like Kiss 96.1, and it's a real 404:
 
 ```bash
 $ curl -sI https://kiss961.com/nope-not-here/
@@ -270,17 +266,17 @@ The build also fails if a station has nothing to render, because an empty `gener
 
 Each of these has a guard now.
 
-**The root `not-found.tsx`.** Next adds the root not-found to every page's payload. Give it a station's shell, and that station's markup ships inside the other six. So the root one is bare, and each station gets its 404 from the `/not-found/` trick above.
+The first is the root `not-found.tsx`. Next adds the root not-found to every page's payload. Give it a station's shell, and that station's markup ships inside the other six. So the root one is bare, and each station gets its 404 from the `/not-found/` trick above.
 
-**A redirect that's true for one station.** This one got me. The shared redirects file applies to every host. The first warm run with a real Host header found News Talk's `/about/contact/` answering a 301 to Bama Country's `/contact/`. Now that file only holds rules that are true for all seven. A redirect for one station is a Markdown file in that station's content with a `linksTo` field.
+The second is a redirect that's true for one station. This one got me. The shared redirects file applies to every host. The first warm run with a real Host header found News Talk's `/about/contact/` answering a 301 to Bama Country's `/contact/`. Now that file only holds rules that are true for all seven. A redirect for one station is a Markdown file in that station's content with a `linksTo` field.
 
 ## Moving seven WordPress sites, one at a time
 
 Four scripts moved each station, run in the same order every time.
 
-**Inventory.** A script read each site's public REST API (`/wp-json/wp/v2/posts` and `pages`), plus the home page for menus and SEO tags, and wrote it all to one Markdown file. Anonymous requests, one at a time, with a 250 ms wait before each. The sites were still live.
+First, an inventory. A script read each site's public REST API (`/wp-json/wp/v2/posts` and `pages`), plus the home page for menus and SEO tags, and wrote it all to one Markdown file. Anonymous requests, one at a time, with a 250 ms wait before each. The sites were still live.
 
-**Archive.** Some of what I needed isn't public: the full export, and every form entry. How many entries? Bama Country alone had 24,908 in 71 forms. Across all seven sites it was 42,407 entries in 359 forms. (Streamz had none.) There was no Gravity Forms CLI on the server, so the export is a PHP file that wp-cli runs for me:
+Then the archive. Some of what I needed isn't public: the full export, and every form entry. How many entries? Bama Country alone had 24,908 in 71 forms. Across all seven sites it was 42,407 entries in 359 forms. (Streamz had none.) There was no Gravity Forms CLI on the server, so the export is a PHP file that wp-cli runs for me:
 
 ```bash
 remote_tmp=$(ssh -o BatchMode=yes "$ssh_target" 'mktemp -d')
@@ -308,9 +304,9 @@ fi
 
 Those CSVs hold personal data from real people who filled out a form. One careless `git add .` and it's in a repo's history, so the script refuses any destination inside a git repo.
 
-**Import.** A third script turned posts and pages from the REST API into Markdown with [turndown](https://github.com/mixmark-io/turndown), and copied images and files into each station's folders. Images wider than 1600px got shrunk, and every `<img>` kept its real `width` and `height` so nothing shifts on load. Not everything came over, only featured posts and published pages. Bama Country was 13 posts, 4 pages, and 40 photos. The Possum was 2 posts and 6 pages.
+Then the import. A third script turned posts and pages from the REST API into Markdown with [turndown](https://github.com/mixmark-io/turndown), and copied images and files into each station's folders. Images wider than 1600px got shrunk, and every `<img>` kept its real `width` and `height` so nothing shifts on load. Not everything came over, only featured posts and published pages. Bama Country was 13 posts, 4 pages, and 40 photos. The Possum was 2 posts and 6 pages.
 
-**URL check.** Before each cutover, while WordPress was still up, a script saved every old URL from the sitemaps. Then I learned sitemaps leave things out. Search Console knew 26 URLs for News Talk 93.1, and 12 of them were missing from its sitemaps. So the snapshot takes a Search Console export too. After cutover, the same script requests every old path from the new app and prints `ok` or the mismatches.
+Last, the URL check. Before each cutover, while WordPress was still up, a script saved every old URL from the sitemaps. Then I learned sitemaps leave things out. Search Console knew 26 URLs for News Talk 93.1, and 12 of them were missing from its sitemaps. So the snapshot takes a Search Console export too. After cutover, the same script requests every old path from the new app and prints `ok` or the mismatches.
 
 > [!WARNING] Node's `fetch` drops your `Host` header
 > To test News Talk on `localhost`, the check sends `Host: newstalk931.com`. I did that with `fetch`, and every request hit the default station instead, because Node's `fetch` drops a custom `Host`. `curl` with the same header got the right site. The tools use `node:http` and `node:https` now. The first run with the real header is what found that contact redirect.
