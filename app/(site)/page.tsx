@@ -10,9 +10,8 @@ import {
   LatestWriting,
 } from '@/components/home-sections'
 import { getAllPosts, getPage, getPhotos } from '@/lib/content'
-import { getCurrentlyReading } from '@/lib/goodreads'
 import { buildPageMetadata } from '@/lib/metadata'
-import { SITE } from '@/lib/site'
+import { READING, SITE } from '@/lib/site'
 
 /** The site's name and roles, not the About page's title, which reads as an about page in search results. */
 export async function generateMetadata(_: unknown, parent: ResolvingMetadata): Promise<Metadata> {
@@ -27,10 +26,9 @@ export async function generateMetadata(_: unknown, parent: ResolvingMetadata): P
 }
 
 /** The home page: a photo banner, About beside the family photo, then career, writing, reading, and photos in rows. */
-export default async function HomePage() {
+export default function HomePage() {
   const page = getPage('about')
   if (!page) notFound()
-  const books = await getCurrentlyReading()
 
   return (
     <>
@@ -38,7 +36,7 @@ export default async function HomePage() {
       <HomeAbout page={page} />
       <CareerStrip />
       <LatestWriting posts={getAllPosts().slice(0, 3)} />
-      <CurrentlyReading books={books} />
+      <CurrentlyReading books={READING} />
       <GalleryStrip photos={getPhotos().slice(0, 10)} />
     </>
   )

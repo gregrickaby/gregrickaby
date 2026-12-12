@@ -115,7 +115,7 @@ describe('CurrentlyReading', () => {
             series: 'Bobiverse, #3',
             author: 'Dennis E. Taylor',
             url: 'https://www.goodreads.com/book/show/1',
-            cover: 'https://i.gr-assets.com/images/S/1._SY475_.jpg',
+            cover: { src: '/books/1.jpg', width: 2400, height: 2400 },
           },
           { title: 'No Cover', author: 'Someone', url: 'https://www.goodreads.com/book/show/2' },
         ]}
@@ -126,6 +126,8 @@ describe('CurrentlyReading', () => {
     expect(html).toContain('Bobiverse, #3')
     expect(html).toContain('Dennis E. Taylor')
     expect(html.match(/<img/g)).toHaveLength(1)
+    expect(html).toContain('width="2400"')
+    expect(html).toContain('height="2400"')
     expect(html).toContain('href="https://www.goodreads.com/gregrickaby"')
   })
 

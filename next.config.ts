@@ -18,9 +18,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   /*
    * Keeps React's font preloads in the HTML and out of the Link header. When a
-   * page revalidates at runtime (the home page, for Goodreads), Next stores the
-   * whole Link header with the cached page, including the llms.txt link from
-   * lib/headers.ts, and adds it again on every serve, so copies pile up.
+   * page revalidates at runtime, Next stores the whole Link header with the
+   * cached page, including the llms.txt link from lib/headers.ts, and adds it
+   * again on every serve, so copies pile up.
    */
   reactMaxHeadersLength: 0,
   // Coolify sets SOURCE_COMMIT. Tabs left open across a deploy reload instead of mixing builds.
@@ -29,8 +29,6 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
     // 31 days. Cloudflare caches the result too (cache rule on /_next/image).
     minimumCacheTTL: 2678400,
-    // Book covers for the home page's "Currently reading" band (lib/goodreads.ts).
-    remotePatterns: [new URL('https://i.gr-assets.com/images/**')],
   },
   experimental: {
     agentUpgrade: 'latest',

@@ -1,6 +1,7 @@
 import type { ResolvingMetadata } from 'next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { READING } from '@/lib/site'
 import { contentIndex } from '@/tests/helpers/content'
 import { renderServer } from '@/tests/helpers/render-server'
 
@@ -28,11 +29,6 @@ vi.mock('next/form', () => ({
   ),
 }))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => {}) }))
-vi.mock('@/lib/goodreads', () => ({
-  getCurrentlyReading: async () => [
-    { title: 'All These Worlds', author: 'Dennis E. Taylor', url: 'https://example.com/book' },
-  ],
-}))
 
 const parent = Promise.resolve({ openGraph: { images: [] } }) as unknown as ResolvingMetadata
 const params = <T,>(value: T) => Promise.resolve(value)
@@ -92,10 +88,10 @@ describe('static route group', () => {
 })
 
 describe('home', () => {
-  it('shows the About page and the shelf, titled as the home page, not About', async () => {
+  it('shows the About page and the books in READING, titled as the home page, not About', async () => {
     const html = await renderServer(<home.default />)
     expect(html).toContain('Hello there')
-    expect(html).toContain('All These Worlds')
+    for (const book of READING) expect(html).toContain(`href="${book.url}"`)
     expect(await home.generateMetadata({}, parent)).toMatchObject({
       title: { absolute: 'Greg Rickaby - Software engineer, photographer, and author' },
       alternates: { canonical: '/' },

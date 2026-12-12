@@ -132,3 +132,14 @@ export interface ResumeSection {
   paragraphs: ResumeInline[][]
   list?: ResumeInline[][]
 }
+
+/** A book Greg is reading now, listed in `READING` in lib/site.ts. */
+export interface Book {
+  title: string
+  /** The series and number, such as "Bobiverse, #3". */
+  series?: string
+  author: string
+  url: string
+  /** A cover in public/books/, at its own size, so square audiobook covers aren't cropped. */
+  cover?: { src: string; width: number; height: number }
+}
