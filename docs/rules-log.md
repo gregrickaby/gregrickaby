@@ -15,3 +15,10 @@ One entry per rule added to this repo's `AGENTS.md` or skills because of a mista
 - Where: `.claude/skills/hygiene/SKILL.md`. Scope: the end of a hygiene run
 - Added 2026-12-11. Status: trial. Last checked: never. Evidence: none yet.
 - Incident: Hands-off audit 2026-12-11: the skill waited for approval the global workflow no longer needs. Greg: "make sure they're following along and don't override"
+
+## No announced payoffs in posts
+
+- Rule: Never write "OK, I promised you..." or any line that announces a payoff
+- Where: .claude/skills/blog-voice/SKILL.md. Scope: blog posts
+- Added 2026-12-12. Status: trial. Last checked: never. Evidence: none yet.
+- Incident: The multi-tenant post draft used "OK, I promised you scripts"; Greg said it shows up too often
