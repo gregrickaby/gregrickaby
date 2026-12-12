@@ -10,12 +10,11 @@ import { MetaLine } from '@/components/meta-line'
 import { PostCard } from '@/components/post-card'
 import { Prose } from '@/components/prose'
 import { exifSummary } from '@/lib/format'
-import type { Book } from '@/lib/goodreads'
 import { splitSections } from '@/lib/html'
 import { aspectRatio, fullImageUrl } from '@/lib/images'
 import { resumeEntries } from '@/lib/resume'
 import { SITE } from '@/lib/site'
-import type { Photo, Post, PostMeta } from '@/lib/types'
+import type { Book, Photo, Post, PostMeta } from '@/lib/types'
 
 import styles from './home-sections.module.css'
 
@@ -131,8 +130,8 @@ export function LatestWriting({ posts }: { posts: PostMeta[] }) {
   )
 }
 
-/** Greg's Goodreads "currently-reading" shelf. Renders nothing when the shelf is empty or didn't load. */
-export function CurrentlyReading({ books }: { books: Book[] }) {
+/** The books Greg is reading now. Renders nothing when the list is empty. */
+export function CurrentlyReading({ books }: { books: readonly Book[] }) {
   if (books.length === 0) return null
   return (
     <Band

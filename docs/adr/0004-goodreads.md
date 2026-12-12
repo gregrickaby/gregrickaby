@@ -1,18 +1,24 @@
-# 0004. Scrape Goodreads "Currently Reading" in a cached function
+# 0004. Hand-edit the "Currently Reading" list
 
 - Date: 2026-10-23
+- Updated: 2026-12-12
 - Status: Accepted
 
 ## Context
 
-The home page shows what Greg is reading. Goodreads removed its shelf RSS feeds, so the public profile page is the only source. Fetching it on every request would make the home page slow and tie it to Goodreads uptime.
+The home page shows what Greg is reading. Goodreads removed its shelf RSS feeds, so the first version scraped the "Currently Reading" box on his public profile page in a `'use cache'` function.
+
+In December 2026 Goodreads started answering that request with an AWS WAF bot challenge: a `202` with an empty body and `x-amzn-waf-action: challenge`. A server-side fetch can't pass it, so the scrape found no books, hid the band, and logged an error every 15 minutes.
 
 ## Decision
 
-- `lib/goodreads.ts` parses the "Currently Reading" box on the profile page inside a `'use cache'` function. It revalidates every four hours, or 15 minutes after a failure.
-- `next.config.ts` sets `reactMaxHeadersLength: 0`. The home page revalidates at runtime, and each revalidation otherwise stores the `Link` header with the page, so the `llms.txt` link repeated in every response.
+- The books live in `READING` in `lib/site.ts`, a hand-edited list of title, optional series, author, Goodreads link, and optional cover. Greg edits it when he starts or finishes a book.
+- The home page reads `READING` at build time and makes no request to Goodreads.
+- Covers stay on `i.gr-assets.com`, the host `next.config.ts` allows for `next/image`.
+- `next.config.ts` keeps `reactMaxHeadersLength: 0`. A page that revalidates at runtime otherwise stores the `Link` header with the page, so the `llms.txt` link repeats in every response.
 
 ## Consequences
 
-- A change to Goodreads' markup breaks the parser. The function then logs an error and returns no books, retrying every 15 minutes, until the parser is fixed.
-- React no longer sends preload `Link` headers for any page.
+- The band never breaks on a Goodreads change and the home page prerenders fully static.
+- The list goes stale unless Greg updates it. An empty list hides the band.
+- React sends no preload `Link` headers for any page.

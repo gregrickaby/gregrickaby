@@ -1,5 +1,7 @@
 import type { Route } from 'next'
 
+import type { Book } from './types'
+
 /**
  * The emoji a visitor can react to a post with, in the order the toolbar shows
  * them. A visitor gives a post one. Likes from before reactions count as hearts.
@@ -37,14 +39,31 @@ export const SITE = {
     goodreads: 'https://www.goodreads.com/author/show/16999736.Greg_Rickaby',
     /** The public profile that lists what Greg is reading, linked from the home page. */
     goodreadsProfile: 'https://www.goodreads.com/gregrickaby',
-    /** The reader profile behind the author page, which lists what Greg is reading. */
-    goodreadsUserId: '91475042',
   },
   license: {
     name: 'CC BY-NC-ND 4.0',
     url: 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
   },
 } as const
+
+/**
+ * The books Greg is reading now, shown in the home page's "On my nightstand"
+ * band (ADR 0004). Edit by hand when a book starts or ends; an empty list
+ * hides the band.
+ */
+export const READING: readonly Book[] = [
+  {
+    title: 'Sword of Destiny',
+    author: 'Andrzej Sapkowski',
+    url: 'https://www.goodreads.com/book/show/257530408-sword-of-destiny',
+  },
+  {
+    title: 'The Eye of the Bedlam Bride',
+    series: 'Dungeon Crawler Carl, #6',
+    author: 'Matt Dinniman',
+    url: 'https://www.goodreads.com/book/show/125887685-the-eye-of-the-bedlam-bride',
+  },
+]
 
 /** The home page banner: one of the gallery photos, and the line under the name. */
 export const HOME = {
