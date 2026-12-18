@@ -16,6 +16,10 @@ describe('redirects', () => {
     expect(home).toEqual(['/about', '/home'])
   })
 
+  it('sends the old CV URL to the resume', () => {
+    expect(redirects.find((r) => r.source === '/cv')?.destination).toBe('/resume')
+  })
+
   it('has no duplicate source paths', () => {
     const sources = redirects.map((r) => r.source)
     expect(new Set(sources).size).toBe(sources.length)
