@@ -20,6 +20,9 @@ export const redirects = [
   { source: '/about', destination: '/', permanent: true },
   { source: '/home', destination: '/', permanent: true },
 
+  // The resume's old URL, which search engines still list.
+  { source: '/cv', destination: '/resume', permanent: true },
+
   // Old WordPress date-based URLs that map to existing posts. The rest answer
   // 410 from proxy.ts (lib/gone.ts).
   {
