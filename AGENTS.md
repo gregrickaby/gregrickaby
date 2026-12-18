@@ -36,7 +36,7 @@ Secrets go in `.env.local` (see `.env.example`).
 - `scripts/`: Node scripts run outside Next: the content build (`build-content.ts` and `content-build/`) and the post-deploy hooks. App code never imports from `scripts/`; scripts import by relative path with the `.ts` extension.
 - `lint/`: the repo's own Oxlint and Stylelint rules.
 - `tests/`: `unit/` mirrors the source folders; `e2e/` is Playwright; `helpers/` and `stubs/` support both.
-- `docs/`: `code-standards.md`, `architecture.md` (feature notes), `post-review.md`, `error-triage.md` (for the `triage-errors` skill), and the ADRs.
+- `docs/`: `code-standards.md`, `architecture.md` (feature notes), `review.md`, `post-review.md`, `error-triage.md` (for the `triage-errors` skill), and the ADRs.
 
 ## Architecture
 
@@ -79,7 +79,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 ## Review
 
-`code-review` reads this section on top of the rules above and `docs/code-standards.md`. GitHub runs the same review on Opus when a PR opens, reopens, or leaves draft (`.github/workflows/claude-code-review.yml`, skipped when CI would skip), and `.github/workflows/claude.yml` answers `@claude` in issues and PR comments; comment `@claude review` for another pass. Both sign in with the `CLAUDE_CODE_OAUTH_TOKEN` secret. Answer the review's comments like any other.
+`code-review` reads this section and [docs/review.md](docs/review.md), the review standard, on top of the rules above and `docs/code-standards.md`. GitHub runs the same review on Opus when a PR opens, gets a push, reopens, or leaves draft (`.github/workflows/claude-code-review.yml`, skipped for Dependabot and when CI would skip). Each run clears the last run's approval, and its check fails when no review was posted, as on a PR that edits that workflow. `.github/workflows/claude.yml` answers `@claude` in issues and PR comments; comment `@claude review` for another pass. Both sign in with the `CLAUDE_CODE_OAUTH_TOKEN` secret. Answer the review's comments like any other.
 
 - Review `.ts`, `.tsx`, `.css`, and `public/content/`. Skip `.generated/` and `*.module.css.d.ts`.
 - Boundaries: dates, empty values, missing images or EXIF, first and last post.
