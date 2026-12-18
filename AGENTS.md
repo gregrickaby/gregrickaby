@@ -30,7 +30,7 @@ Secrets go in `.env.local` (see `.env.example`).
 
 ## Layout
 
-- `app/`: routes. `(site)/` holds every static page; `search/`, `geocities/` (an easter egg with no site shell, `noindex` in its metadata, so never disallowed in robots.txt), and the text routes (`feed.xml`, `llms.txt`, `md/`, `robots.txt`) sit outside it.
+- `app/`: routes. `(site)/` holds every static page; `search/`, `geocities/` (an easter egg; see [docs/architecture.md](docs/architecture.md)), and the text routes (`feed.xml`, `llms.txt`, `md/`, `robots.txt`) sit outside it.
 - `components/`: Server Components, each with its CSS Module beside it. `components/islands/` holds all client code: `audio/` (the sound engine, chiptune player, and tape decks), `demo-kit/`, and `demos/<slug>/`.
 - `lib/`: runtime code for the app. `lib/logger.ts` is the shared logger, built with `@gregrickaby/next-datadog`.
 - `scripts/`: Node scripts run outside Next: the content build (`build-content.ts` and `content-build/`) and the post-deploy hooks. App code never imports from `scripts/`; scripts import by relative path with the `.ts` extension.
@@ -47,9 +47,9 @@ Secrets go in `.env.local` (see `.env.example`).
 - **404s and 410s** ([ADR 0002](docs/adr/0002-missing-path-404s.md), [ADR 0012](docs/adr/0012-gone-paths-410.md)). `proxy.ts` rewrites unknown post, tag, and category paths to a full 404. Add a new top-level route to `ROUTES` in `lib/missing-path.ts`. Removed pages with no replacement go in `lib/gone.ts` (a 410), never a redirect to `/`.
 - **Feature notes.** Images, demos, reactions ([ADR 0013](docs/adr/0013-emoji-reactions.md)), the currently-reading list ([ADR 0004](docs/adr/0004-goodreads.md)), and the theme have their own rules in [docs/architecture.md](docs/architecture.md). Read its entry before touching one.
 - **Client islands.** Server Components by default. Client code lives in `components/islands/` and the error boundaries, and never fetches. Exceptions: the reaction buttons call a server action, and Copy as Markdown loads `/<slug>.md` on click.
-- **Markdown copies** ([ADR 0005](docs/adr/0005-markdown-copies-and-llms-txt.md)). Each post's source is served at `/<slug>.md` from `.generated/markdown.json` (keep it out of `content.json`) and listed in `/llms.txt`. `/robots.txt` and the `Content-Signal` header say search and AI answers yes, training no.
+- **Markdown copies** ([ADR 0005](docs/adr/0005-markdown-copies-and-llms-txt.md)). Each post's source is served at `/<slug>.md` from `.generated/markdown.json` (keep it out of `content.json`) and listed in `/llms.txt`.
 - **Tags and categories** ([ADR 0008](docs/adr/0008-single-word-tags.md)): lowercase letters, digits, and hyphens. Reuse existing tags, and redirect a retired tag's URL.
-- **Observability** ([ADR 0007](docs/adr/0007-observability.md)). App and lib code log through `lib/logger.ts` (from `@gregrickaby/next-datadog`), never `console`; it falls back to the console without `DD_API_KEY`. Logs carry no visitor IPs, raw headers, or query strings. Browser values inline at build time without `NEXT_PUBLIC_`.
+- **Observability** ([ADR 0007](docs/adr/0007-observability.md)). App and lib code log through `lib/logger.ts`, never `console`. Logs carry no visitor IPs, raw headers, or query strings. Browser values inline at build time without `NEXT_PUBLIC_`.
 - **HTML injection** only in `components/prose.tsx`, `components/json-ld.tsx` (`serializeSchema`), and the theme script in `app/layout.tsx` (lint).
 - **Site config.** Copy, nav, and links in `lib/site.ts`; old WordPress redirects in `lib/redirects.ts`; security headers and CSP in `lib/headers.ts`, matching what Cloudflare sends ([ADR 0006](docs/adr/0006-deploy.md)).
 
@@ -71,7 +71,7 @@ Work on a branch up to date with `main` (`git fetch && git switch -c <branch> or
 
 ## Deploy
 
-Coolify builds `main` and runs `npm start` on port 3000 (health check `/api/health`), behind Cloudflare ([ADR 0006](docs/adr/0006-deploy.md)). After each deploy it purges the CDN and notifies search engines ([ADR 0014](docs/adr/0014-notify-search-engines-on-deploy.md)). Requests reach the origin only through a Cloudflare Tunnel; it takes no direct connections, so `cf-connecting-ip` comes from Cloudflare.
+Coolify builds `main` and runs `npm start` on port 3000 (health check `/api/health`), behind Cloudflare ([ADR 0006](docs/adr/0006-deploy.md)). After each deploy it purges the CDN and notifies search engines ([ADR 0014](docs/adr/0014-notify-search-engines-on-deploy.md)).
 
 ## Decisions
 
@@ -79,7 +79,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 ## Review
 
-`code-review` reads this section and [docs/review.md](docs/review.md), the review standard, on top of the rules above and `docs/code-standards.md`. GitHub runs the same review on Opus when a PR opens, gets a push, reopens, or leaves draft (`.github/workflows/claude-code-review.yml`, skipped for Dependabot and when CI would skip). Each run clears the last run's approval, and its check fails when no review was posted, as on a PR that edits that workflow. `.github/workflows/claude.yml` answers `@claude` in issues and PR comments; comment `@claude review` for another pass. Both sign in with the `CLAUDE_CODE_OAUTH_TOKEN` secret. Answer the review's comments like any other.
+`code-review` reads this section and [docs/review.md](docs/review.md), the review standard, on top of the rules above and `docs/code-standards.md`. GitHub runs the same review on each push to a PR that isn't a draft; comment `@claude review` for another pass. Answer the review's comments like any other.
 
 - Review `.ts`, `.tsx`, `.css`, and `public/content/`. Skip `.generated/` and `*.module.css.d.ts`.
 - Boundaries: dates, empty values, missing images or EXIF, first and last post.
