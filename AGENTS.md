@@ -63,7 +63,7 @@ Fix an obvious gap in the task's scope in the same change and report it; don't s
 
 ## Testing
 
-Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. Helpers are in `docs/code-standards.md` Tests. E2E builds the site and runs it with and without JavaScript, in CI only, inside the Playwright Docker image ([ADR 0016](docs/adr/0016-e2e-in-playwright-image.md)). Coverage is 100% (95% enforced): keep it at 100%.
+Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. Helpers are in `docs/code-standards.md` Tests. E2E builds the site and runs it with and without JavaScript, in CI only, on an Ubuntu runner ([ADR 0016](docs/adr/0016-e2e-on-the-runner.md)). Coverage is 100% (95% enforced): keep it at 100%.
 
 ## Definition of done
 
@@ -79,7 +79,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 ## Review
 
-`code-review` reads this section and [docs/review.md](docs/review.md), the review standard, on top of the rules above and `docs/code-standards.md`. GitHub runs the same review on each push to a PR that isn't a draft; comment `@claude review` for another pass. Answer the review's comments like any other.
+`code-review` reads this section and [docs/review.md](docs/review.md), the review standard, on top of the rules above and `docs/code-standards.md`. GitHub runs the same review on each push to a PR, docs-only ones too, but not drafts, Dependabot or forks. Its check fails when no review was posted, as on a PR that edits `claude-code-review.yml`. Comment `@claude review` for another pass. Answer the review's comments like any other.
 
 - Review `.ts`, `.tsx`, `.css`, and `public/content/`. Skip `.generated/` and `*.module.css.d.ts`.
 - Boundaries: dates, empty values, missing images or EXIF, first and last post.
