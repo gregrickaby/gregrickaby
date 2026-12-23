@@ -29,9 +29,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
-          # The action fetches the PR branch with this login. A private repo refuses
-          # the fetch without it. The token can only read.
-          persist-credentials: true
+          # Keeps the token out of .git/config, which Claude can read.
+          persist-credentials: false
 
       - name: Run Claude Code
         id: claude
