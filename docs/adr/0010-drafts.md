@@ -15,4 +15,4 @@ Posts are written in `public/content/` over days, in the same repo that deploys 
 
 ## Consequences
 
-- `npm run content` without `--drafts`, or `npm run build`, rewrites `content.json` without drafts, and a running dev server loses every draft post. Never run them while the dev server runs.
+- `npm run content` without `--drafts`, `npm run build`, or `npm run test:e2e` rewrites `content.json` without drafts, and a running dev server loses every draft post. Never run them while the dev server runs.

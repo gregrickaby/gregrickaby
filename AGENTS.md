@@ -22,7 +22,7 @@ Next.js 16.4 (App Router, Cache Components, Partial Prefetching, typed routes, R
 npm run check      # content, CSS module types, typecheck, lint, unit tests with coverage
 npm run format     # Oxfmt (CI runs format:check)
 npm run build      # content + production build
-npm run test:e2e   # Playwright: builds and runs critical paths, with and without JavaScript
+npm run test:e2e   # Playwright: builds and runs critical paths, with and without JavaScript. Stop the dev server first: the build drops drafts from .generated/
 npm run content -- --drafts  # rebuild .generated/ after editing Markdown, photos, or demos
 ```
 
@@ -41,7 +41,7 @@ Secrets go in `.env.local` (see `.env.example`).
 ## Architecture
 
 - **Content is built, not read at runtime.** `scripts/build-content.ts` renders Markdown (shiki, heading ids, figure captions), sanitizes it, measures images, and reads photo EXIF into `.generated/content.json`, which `lib/content.ts` imports. Never read the filesystem at request time (the reactions database is the one exception).
-- **Drafts** ([ADR 0010](docs/adr/0010-drafts.md)). `draft: true` keeps a post out of builds; `npm run dev` shows it marked "Draft". Every new post starts with `draft: true`. Only Greg publishes: ask him "Ready to publish?" when a post is done, and remove `draft: true` only after he says yes, in a commit of its own. Never run `npm run content` without `--drafts`, or `npm run build`, while the dev server runs: both drop drafts from `.generated/`.
+- **Drafts** ([ADR 0010](docs/adr/0010-drafts.md)). `draft: true` keeps a post out of builds; `npm run dev` shows it marked "Draft". Every new post starts with `draft: true`. Only Greg publishes: ask him "Ready to publish?" when a post is done, and remove `draft: true` only after he says yes, in a commit of its own. Never run `npm run content` without `--drafts`, `npm run build`, or `npm run test:e2e` while the dev server runs: all three drop drafts from `.generated/`.
 - **Modified dates** ([ADR 0009](docs/adr/0009-modified-dates.md)). Bump a post's `modified` only for a rewrite, new sections, or corrected facts.
 - **Static by contract** ([ADR 0001](docs/adr/0001-static-by-contract.md)). Pages in `app/(site)/` must not read cookies, headers, or search params, or do uncached work; `ensureStatic = 'navigation'` fails the build if they do. Param routes (`[slug]`, `tag/[tag]`, `category/[category]`, `/search`) set `instant = false`, and links to them use `prefetch={true}`.
 - **404s and 410s** ([ADR 0002](docs/adr/0002-missing-path-404s.md), [ADR 0012](docs/adr/0012-gone-paths-410.md)). `proxy.ts` rewrites unknown post, tag, and category paths to a full 404. Add a new top-level route to `ROUTES` in `lib/missing-path.ts`. Removed pages with no replacement go in `lib/gone.ts` (a 410), never a redirect to `/`.
@@ -63,11 +63,11 @@ Fix an obvious gap in the task's scope in the same change and report it; don't s
 
 ## Testing
 
-Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. Helpers are in `docs/code-standards.md` Tests. E2E builds the site and runs it with and without JavaScript, in CI only, on an Ubuntu runner ([ADR 0016](docs/adr/0016-e2e-on-the-runner.md)). Coverage is 100% (95% enforced): keep it at 100%.
+Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. Helpers are in `docs/code-standards.md` Tests. E2E builds the site and runs it with and without JavaScript. It passes locally before a push, and CI runs it again on an Ubuntu runner ([ADR 0016](docs/adr/0016-e2e-on-the-runner.md)). Coverage is 100% (95% enforced): keep it at 100%.
 
 ## Definition of done
 
-Work on a branch up to date with `main` (`git fetch && git switch -c <branch> origin/main`). `npm run format:check` and `npm run check` pass, with coverage at 100%. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each push to `main`, except pushes that change only Markdown outside `public/content/`, files under `docs/`, or files under `.claude/`.
+Work on a branch up to date with `main` (`git fetch && git switch -c <branch> origin/main`). `npm run format:check`, `npm run check`, and `npm run test:e2e` pass, with coverage at 100%. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each PR and each push to `main`, except ones that change only Markdown outside `public/content/`, files under `docs/`, or files under `.claude/`.
 
 ## Deploy
 
@@ -83,9 +83,9 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 - Review `.ts`, `.tsx`, `.css`, and `public/content/`. Skip `.generated/` and `*.module.css.d.ts`.
 - Boundaries: dates, empty values, missing images or EXIF, first and last post.
-- E2E runs in CI only, so grep `tests/e2e/` for every title, heading, label, selector, and file name the diff changed, and update the specs that use them.
+- Grep `tests/e2e/` for every title, heading, label, selector, and file name the diff changed, and update the specs that use them.
 - Blockers: a page, link, search, or reaction breaks (with or without JavaScript), a draft or secret ships, or a log leaks visitor data.
-- Checks: `npm run format && npm run check`, coverage at 100%.
+- Checks: `npm run format && npm run check && npm run test:e2e`, coverage at 100%.
 - QA: each page the change touches, at `https://localhost:3000`.
 - Posts: when the diff touches a post or page under `public/content/`, follow [docs/post-review.md](docs/post-review.md).
 
@@ -93,7 +93,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 `commit` reads this section.
 
-- Ships by PR: work on a branch (`issue-<n>` for an issue), open a PR with `gh pr create`, and never commit or push to `main`. Greg reviews and merges. CI runs on each PR.
+- Ships by PR: work on a branch (`issue-<n>` for an issue), open a PR with `gh pr create`, and never commit or push to `main`. Once `claude[bot]` approves the last push and each finding is settled, turn on auto-merge (`gh pr merge --auto --merge`). Turn it off before another push, and never merge directly. Greg merges PRs that get no review: Dependabot, forks, and PRs that edit `claude-code-review.yml`. CI runs on each PR.
 - Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `chore`, `content`. Each post's content goes in its own commit.
 - Drafts: before pushing, run `git diff origin/main -- public/content/ | grep -n '^[-+]draft:'` and check every new post's frontmatter. If a commit removes `draft: true`, or adds a post without it, and the arguments don't say "publish <slug>" for that post, don't push. Report the post so the main session can ask Greg.
 
