@@ -66,7 +66,8 @@ jobs:
 
   e2e:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    # A failed `changes` job must not skip E2E: a skipped required check counts as passed.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
