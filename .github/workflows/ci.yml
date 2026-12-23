@@ -50,7 +50,7 @@ jobs:
             range="${BEFORE}..${SHA}"
           fi
           code=true
-          if [[ ! "$BEFORE" =~ ^0+$ || "$EVENT" = pull_request ]] && files=$(git diff --name-only "$range") && [ -n "$files" ]; then
+          if [[ ! "$BEFORE" =~ ^0+$ || "$EVENT" = pull_request ]] && files=$(git diff --name-only --no-renames "$range") && [ -n "$files" ]; then
             code=false
             while IFS= read -r file; do
               [ -z "$file" ] && continue
