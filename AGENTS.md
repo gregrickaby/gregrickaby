@@ -30,32 +30,32 @@ Secrets go in `.env.local` (see `.env.example`).
 
 ## Layout
 
-- `app/`: routes. `(site)/` holds every static page; `search/`, `geocities/` (an easter egg; see [docs/architecture.md](docs/architecture.md)), and the text routes (`feed.xml`, `llms.txt`, `md/`, `robots.txt`) sit outside it.
+- `app/`: routes. `(site)/` holds every static page; `search/`, `geocities/`, and the text routes (`feed.xml`, `llms.txt`, `md/`, `robots.txt`) sit outside it.
 - `components/`: Server Components, each with its CSS Module beside it. `components/islands/` holds all client code: `audio/` (the sound engine, chiptune player, and tape decks), `demo-kit/`, and `demos/<slug>/`.
-- `lib/`: runtime code for the app. `lib/logger.ts` is the shared logger, built with `@gregrickaby/next-datadog`.
+- `lib/`: runtime code for the app.
 - `scripts/`: Node scripts run outside Next: the content build (`build-content.ts` and `content-build/`) and the post-deploy hooks. App code never imports from `scripts/`; scripts import by relative path with the `.ts` extension.
 - `lint/`: the repo's own Oxlint and Stylelint rules.
 - `tests/`: `unit/` mirrors the source folders; `e2e/` is Playwright; `helpers/` and `stubs/` support both.
-- `docs/`: `code-standards.md`, `architecture.md` (feature notes), `review.md`, `post-review.md`, `error-triage.md` (for the `triage-errors` skill), and the ADRs.
+- `docs/`: `code-standards.md`, `architecture.md`, `review.md`, `post-review.md`, `error-triage.md`, and the ADRs.
 
 ## Architecture
 
-- **Content is built, not read at runtime.** `scripts/build-content.ts` renders Markdown (shiki, heading ids, figure captions), sanitizes it, measures images, and reads photo EXIF into `.generated/content.json`, which `lib/content.ts` imports. Never read the filesystem at request time (the reactions database is the one exception).
+- **Content is built, not read at runtime.** `scripts/build-content.ts` renders Markdown and photo data into `.generated/content.json`, which `lib/content.ts` imports. Never read the filesystem at request time (the reactions database is the one exception).
 - **Drafts** ([ADR 0010](docs/adr/0010-drafts.md)). `draft: true` keeps a post out of builds; `npm run dev` shows it marked "Draft". Every new post starts with `draft: true`. Only Greg publishes: ask him "Ready to publish?" when a post is done, and remove `draft: true` only after he says yes, in a commit of its own. Never run `npm run content` without `--drafts`, `npm run build`, or `npm run test:e2e` while the dev server runs: all three drop drafts from `.generated/`.
 - **Modified dates** ([ADR 0009](docs/adr/0009-modified-dates.md)). Bump a post's `modified` only for a rewrite, new sections, or corrected facts.
-- **Static by contract** ([ADR 0001](docs/adr/0001-static-by-contract.md)). Pages in `app/(site)/` must not read cookies, headers, or search params, or do uncached work; `ensureStatic = 'navigation'` fails the build if they do. Param routes (`[slug]`, `tag/[tag]`, `category/[category]`, `/search`) set `instant = false`, and links to them use `prefetch={true}`.
-- **404s and 410s** ([ADR 0002](docs/adr/0002-missing-path-404s.md), [ADR 0012](docs/adr/0012-gone-paths-410.md)). `proxy.ts` rewrites unknown post, tag, and category paths to a full 404. Add a new top-level route to `ROUTES` in `lib/missing-path.ts`. Removed pages with no replacement go in `lib/gone.ts` (a 410), never a redirect to `/`.
-- **Feature notes.** Images, demos, reactions ([ADR 0013](docs/adr/0013-emoji-reactions.md)), the currently-reading list ([ADR 0004](docs/adr/0004-goodreads.md)), and the theme have their own rules in [docs/architecture.md](docs/architecture.md). Read its entry before touching one.
+- **Static by contract** ([ADR 0001](docs/adr/0001-static-by-contract.md)). Pages in `app/(site)/` must not read cookies, headers, or search params, or do uncached work. Param routes (`[slug]`, `tag/[tag]`, `category/[category]`, `/search`) set `instant = false`, and links to them use `prefetch={true}`.
+- **404s and 410s** ([ADR 0002](docs/adr/0002-missing-path-404s.md), [ADR 0012](docs/adr/0012-gone-paths-410.md)). Add a new top-level route to `ROUTES` in `lib/missing-path.ts`. Removed pages with no replacement go in `lib/gone.ts` (a 410), never a redirect to `/`.
+- **Feature notes.** Images, demos, reactions ([ADR 0013](docs/adr/0013-emoji-reactions.md)), the currently-reading list ([ADR 0004](docs/adr/0004-goodreads.md)), the theme, and Geocities have rules in [docs/architecture.md](docs/architecture.md). Read the entry before touching one, or the content build.
 - **Client islands.** Server Components by default. Client code lives in `components/islands/` and the error boundaries, and never fetches. Exceptions: the reaction buttons call a server action, and Copy as Markdown loads `/<slug>.md` on click.
-- **Markdown copies** ([ADR 0005](docs/adr/0005-markdown-copies-and-llms-txt.md)). Each post's source is served at `/<slug>.md` from `.generated/markdown.json` (keep it out of `content.json`) and listed in `/llms.txt`.
+- **Markdown copies** ([ADR 0005](docs/adr/0005-markdown-copies-and-llms-txt.md)). Keep post source (`.generated/markdown.json`) out of `content.json`.
 - **Tags and categories** ([ADR 0008](docs/adr/0008-single-word-tags.md)): lowercase letters, digits, and hyphens. Reuse existing tags, and redirect a retired tag's URL.
-- **Observability** ([ADR 0007](docs/adr/0007-observability.md)). App and lib code log through `lib/logger.ts`, never `console`. Logs carry no visitor IPs, raw headers, or query strings. Browser values inline at build time without `NEXT_PUBLIC_`.
+- **Observability** ([ADR 0007](docs/adr/0007-observability.md)). App and lib code log through `lib/logger.ts`, never `console`. Logs carry no visitor IPs, raw headers, or query strings.
 - **HTML injection** only in `components/prose.tsx`, `components/json-ld.tsx` (`serializeSchema`), and the theme script in `app/layout.tsx` (lint).
 - **Site config.** Copy, nav, and links in `lib/site.ts`; old WordPress redirects in `lib/redirects.ts`; security headers and CSP in `lib/headers.ts`, matching what Cloudflare sends ([ADR 0006](docs/adr/0006-deploy.md)).
 
 ## Rules
 
-Read `docs/code-standards.md` before writing or reviewing code. It covers TypeScript, modules, naming, comments, styles, errors, tests, and the writing rules for UI copy, docs, and commits.
+Read `docs/code-standards.md` before writing or reviewing code. It covers code, tests, and the writing rules for UI copy, docs, and commits.
 
 Never use UI libraries, or commit plans (keep them in the session scratchpad or `.plans/`). Ask before adding dependencies. Keep links, search, and reactions working without JavaScript.
 
@@ -63,7 +63,7 @@ Fix an obvious gap in the task's scope in the same change and report it; don't s
 
 ## Testing
 
-Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. Helpers are in `docs/code-standards.md` Tests. E2E builds the site and runs it with and without JavaScript. It passes locally before a push, and CI runs it again on an Ubuntu runner ([ADR 0016](docs/adr/0016-e2e-on-the-runner.md)). Coverage is 100% (95% enforced): keep it at 100%.
+Read `docs/code-standards.md` Tests before writing one. E2E passes locally before a push, and CI runs it again ([ADR 0016](docs/adr/0016-e2e-on-the-runner.md)). Coverage is 100% (95% enforced): keep it at 100%.
 
 ## Definition of done
 
