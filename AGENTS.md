@@ -22,7 +22,7 @@ Next.js 16.4 (App Router, Cache Components, Partial Prefetching, typed routes, R
 npm run check      # content, CSS module types, typecheck, lint, unit tests with coverage
 npm run format     # Oxfmt (CI runs format:check)
 npm run build      # content + production build
-npm run test:e2e   # Playwright: builds and runs critical paths, with and without JavaScript
+npm run test:e2e   # Playwright: builds and runs critical paths, with and without JavaScript. Stop the dev server first: the build drops drafts from .generated/
 npm run content -- --drafts  # rebuild .generated/ after editing Markdown, photos, or demos
 ```
 
@@ -63,7 +63,7 @@ Fix an obvious gap in the task's scope in the same change and report it; don't s
 
 ## Testing
 
-Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. Helpers are in `docs/code-standards.md` Tests. E2E builds the site and runs it with and without JavaScript, in CI only, on an Ubuntu runner ([ADR 0016](docs/adr/0016-e2e-on-the-runner.md)). Coverage is 100% (95% enforced): keep it at 100%.
+Unit tests run in Node; component tests add `// @vitest-environment happy-dom`. Helpers are in `docs/code-standards.md` Tests. E2E builds the site and runs it with and without JavaScript. It passes locally before a push, and CI runs it again on an Ubuntu runner ([ADR 0016](docs/adr/0016-e2e-on-the-runner.md)). Coverage is 100% (95% enforced): keep it at 100%.
 
 ## Definition of done
 
@@ -83,7 +83,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 - Review `.ts`, `.tsx`, `.css`, and `public/content/`. Skip `.generated/` and `*.module.css.d.ts`.
 - Boundaries: dates, empty values, missing images or EXIF, first and last post.
-- E2E runs in CI only, so grep `tests/e2e/` for every title, heading, label, selector, and file name the diff changed, and update the specs that use them.
+- Grep `tests/e2e/` for every title, heading, label, selector, and file name the diff changed, and update the specs that use them.
 - Blockers: a page, link, search, or reaction breaks (with or without JavaScript), a draft or secret ships, or a log leaks visitor data.
 - Checks: `npm run format && npm run check`, coverage at 100%.
 - QA: each page the change touches, at `https://localhost:3000`.
@@ -93,7 +93,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 `commit` reads this section.
 
-- Ships by PR: work on a branch (`issue-<n>` for an issue), open a PR with `gh pr create`, and never commit or push to `main`. Greg reviews and merges. CI runs on each PR.
+- Ships by PR: work on a branch (`issue-<n>` for an issue), open a PR with `gh pr create`, and never commit or push to `main`. Auto-merge merges it once the checks pass and the review is settled. Turn it off before another push, and never merge directly. Greg merges PRs that get no review: Dependabot, forks, and PRs that edit `claude-code-review.yml`. CI runs on each PR.
 - Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `chore`, `content`. Each post's content goes in its own commit.
 - Drafts: before pushing, run `git diff origin/main -- public/content/ | grep -n '^[-+]draft:'` and check every new post's frontmatter. If a commit removes `draft: true`, or adds a post without it, and the arguments don't say "publish <slug>" for that post, don't push. Report the post so the main session can ask Greg.
 
