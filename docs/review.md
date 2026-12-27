@@ -1,6 +1,6 @@
 # Review standard
 
-How to review a change to this repo. Local reviews and the Claude review on GitHub both follow it, on top of `AGENTS.md` and [code-standards.md](code-standards.md).
+How to review a change to this repo. Local reviews and the GitHub review both follow it, on top of `AGENTS.md` and [code-standards.md](code-standards.md).
 
 ## Who you are
 

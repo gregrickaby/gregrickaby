@@ -13,7 +13,7 @@ Read-only. Never edit posts, redirects, or settings during an audit; findings be
 
 Run scripts from the repo root, and redirect long output to the session scratchpad.
 
-**Search Console:** `node --env-file-if-exists=.env.local .claude/skills/seo-audit/scripts/search-console.ts <command>`
+**Search Console:** `node --env-file-if-exists=.env.local .agents/skills/seo-audit/scripts/search-console.ts <command>`
 
 | Command | Shows |
 | --- | --- |
@@ -26,7 +26,7 @@ Run scripts from the repo root, and redirect long output to the session scratchp
 
 Use `--days 90` for opportunities; 28 days is too thin for this site. Data runs two to three days behind. Inspection allows 2,000 calls a day, and `inspect --sitemap` uses one per URL.
 
-**Live pages:** `node .claude/skills/seo-audit/scripts/pages.ts` checks every sitemap page:
+**Live pages:** `node .agents/skills/seo-audit/scripts/pages.ts` checks every sitemap page:
 
 - Basics: status; doctype, charset, viewport, and lang; one title and description, and their lengths; a canonical that points to itself; noindex; URLs with capitals or underscores; one h1; vague link text ("here"); posts under 300 words.
 - Images: missing alt, alt that is a file name or "image", alt over 125 characters, no width and height, and a lazy first image in `<main>`.
@@ -37,7 +37,7 @@ Use `--days 90` for opportunities; 28 days is too thin for this site. Data runs 
 
 It lists repeated titles and descriptions, follows every internal link for 404s and redirects, and lists pages no other page links to.
 
-**Site settings:** `node .claude/skills/seo-audit/scripts/site.ts` checks http and www redirect in one permanent hop, a missing page answers 404 (not a soft 404), the home page sends HSTS, CSP, and `nosniff` and is compressed, robots.txt names the sitemap, states a Content-Signal, and shuts out no search or AI agent (Googlebot, Bingbot, Google-Extended, Applebot-Extended, GPTBot, OAI-SearchBot, ClaudeBot, Claude-SearchBot, PerplexityBot), those crawlers get a 200 through Cloudflare, every Markdown copy in `llms.txt` answers as `text/markdown`, and every fixed redirect in `lib/redirects.ts` lands on a live page in one hop.
+**Site settings:** `node .agents/skills/seo-audit/scripts/site.ts` checks http and www redirect in one permanent hop, a missing page answers 404 (not a soft 404), the home page sends HSTS, CSP, and `nosniff` and is compressed, robots.txt names the sitemap, states a Content-Signal, and shuts out no search or AI agent (Googlebot, Bingbot, Google-Extended, Applebot-Extended, GPTBot, OAI-SearchBot, ClaudeBot, Claude-SearchBot, PerplexityBot), those crawlers get a 200 through Cloudflare, every Markdown copy in `llms.txt` answers as `text/markdown`, and every fixed redirect in `lib/redirects.ts` lands on a live page in one hop.
 
 Both take `--base` for another host.
 
@@ -64,7 +64,7 @@ The service account `gregrickaby-search-console` in the Google Cloud project "Pe
 
 ### Changing the scripts
 
-They use only Node built-ins, and the app's checks skip `.claude/`. After a change, run `node --test '.claude/skills/seo-audit/scripts/*.test.ts'` and `npx tsc --ignoreConfig --noEmit --strict --noUncheckedIndexedAccess --module nodenext --target es2024 --allowImportingTsExtensions --types node --skipLibCheck .claude/skills/seo-audit/scripts/*.ts`.
+They use only Node built-ins, and the app's checks skip `.agents/`. After a change, run `node --test '.agents/skills/seo-audit/scripts/*.test.ts'` and `npx tsc --ignoreConfig --noEmit --strict --noUncheckedIndexedAccess --module nodenext --target es2024 --allowImportingTsExtensions --types node --skipLibCheck .agents/skills/seo-audit/scripts/*.ts`.
 
 ## What to look for
 
