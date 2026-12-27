@@ -27,11 +27,11 @@ After any move, update imports, `.oxlintrc.json` globs, `vitest.config.ts` cover
 
 - **Unreferenced files:** for each module, image, style, and test, grep for its file name. Delete what nothing uses.
 - **Unused exports:** grep each `export` name outside its own file and its test. Remove the export, or the code if nothing calls it.
-- **Stale paths in prose:** every path in `AGENTS.md`, `docs/`, `.claude/skills/`, and posts must exist.
+- **Stale paths in prose:** every path in `AGENTS.md`, `docs/`, `.agents/skills/`, and posts must exist.
 
 ```bash
-for f in $(grep -rhoE "github.com/gregrickaby/gregrickaby/(blob|tree)/main/[^)#\" ]+" public/content docs .claude AGENTS.md | sed -E 's|.*/main/||' | sort -u); do [ -e "$f" ] || echo "missing: $f"; done
-grep -rhoE '`[a-z.][a-z0-9_./-]+\.(ts|tsx|css|md|json|mjs)`' AGENTS.md docs .claude/skills | tr -d '`' | sort -u | while read -r f; do [ -e "$f" ] || echo "check: $f"; done
+for f in $(grep -rhoE "github.com/gregrickaby/gregrickaby/(blob|tree)/main/[^)#\" ]+" public/content docs .agents AGENTS.md | sed -E 's|.*/main/||' | sort -u); do [ -e "$f" ] || echo "missing: $f"; done
+grep -rhoE '`[a-z.][a-z0-9_./-]+\.(ts|tsx|css|md|json|mjs)`' AGENTS.md docs .agents/skills | tr -d '`' | sort -u | while read -r f; do [ -e "$f" ] || echo "check: $f"; done
 ```
 
 The second list includes globs and example names; check each by hand.

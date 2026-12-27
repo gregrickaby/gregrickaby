@@ -3,7 +3,7 @@
  * account with node:crypto and calls the REST API with fetch, so it needs no
  * packages. Run it from the repo root; SKILL.md lists the commands.
  *
- *   node --env-file-if-exists=.env.local .claude/skills/seo-audit/scripts/search-console.ts <command>
+ *   node --env-file-if-exists=.env.local .agents/skills/seo-audit/scripts/search-console.ts <command>
  */
 import { createSign } from 'node:crypto'
 import { readFileSync } from 'node:fs'

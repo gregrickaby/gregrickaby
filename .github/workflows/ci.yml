@@ -27,7 +27,7 @@ jobs:
       - run: npm run format:check
       - run: npm run check
 
-  # Changes to only Markdown outside public/content/, or files under docs/ or .claude/, skip the Playwright build.
+  # Changes to only Markdown outside public/content/, or files under docs/ or .agents/, skip the Playwright build.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -57,7 +57,7 @@ jobs:
               # public/content/**/*.md is built into the site, so it counts as code.
               case "$file" in
                 public/content/*) code=true ;;
-                *.md | docs/* | .claude/*) ;;
+                *.md | docs/* | .agents/*) ;;
                 *) code=true ;;
               esac
             done <<< "$files"

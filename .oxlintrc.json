@@ -13,6 +13,7 @@
     "coverage/**",
     "public/**",
     ".claude/**",
+    ".agents/**",
     "next-env.d.ts",
     "**/*.module.css.d.ts"
   ],

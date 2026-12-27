@@ -9,7 +9,7 @@
  * for 404s and redirects, and lists pages no other page links to. Prints only
  * what needs attention. `site.ts` checks the site-wide settings.
  *
- *   node .claude/skills/seo-audit/scripts/pages.ts [--base https://gregrickaby.com]
+ *   node .agents/skills/seo-audit/scripts/pages.ts [--base https://gregrickaby.com]
  */
 import { parseArgs } from 'node:util'
 

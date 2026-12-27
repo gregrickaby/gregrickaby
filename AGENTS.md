@@ -67,7 +67,7 @@ Read `docs/code-standards.md` Tests before writing one. E2E passes locally befor
 
 ## Definition of done
 
-Work on a branch up to date with `main` (`git fetch && git switch -c <branch> origin/main`). `npm run format:check`, `npm run check`, and `npm run test:e2e` pass, with coverage at 100%. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each PR and each push to `main`, except ones that change only Markdown outside `public/content/`, files under `docs/`, or files under `.claude/`.
+Work on a branch up to date with `main` (`git fetch && git switch -c <branch> origin/main`). `npm run format:check`, `npm run check`, and `npm run test:e2e` pass, with coverage at 100%. Posts stay drafts until Greg says to publish (see "Drafts"). CI runs `npm run test:e2e` on each PR and each push to `main`, except ones that change only Markdown outside `public/content/`, files under `docs/`, or files under `.agents/`.
 
 ## Deploy
 
@@ -79,7 +79,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 ## Review
 
-`code-review` reads this section and [docs/review.md](docs/review.md), the review standard, on top of the rules above and `docs/code-standards.md`. GitHub runs the same review on each push to a PR, docs-only ones too, but not drafts, Dependabot or forks. Its check fails when no review was posted, as on a PR that edits `claude-code-review.yml`. Comment `@claude review` for another pass. Answer the review's comments like any other.
+`code-review` reads this section and [docs/review.md](docs/review.md), the review standard, on top of the rules above and `docs/code-standards.md`. The review bot runs the same review when a PR opens, gets a push, reopens, or leaves draft (docs-only ones too), skipping drafts and Dependabot, and posts the `Code Review` check. Comment `@agent review` for another pass; owner mentions of `@agent` in issues and PRs also get a reply. Answer the review's comments like any other.
 
 - Review `.ts`, `.tsx`, `.css`, and `public/content/`. Skip `.generated/` and `*.module.css.d.ts`.
 - Boundaries: dates, empty values, missing images or EXIF, first and last post.
@@ -93,7 +93,7 @@ Architecture decision records live in `docs/adr/`, from `docs/adr/template.md`, 
 
 `commit` reads this section.
 
-- Ships by PR: work on a branch (`issue-<n>` for an issue), open a PR with `gh pr create`, and never commit or push to `main`. Once `claude[bot]` approves the last push and each finding is settled, turn on auto-merge (`gh pr merge --auto --merge`). Turn it off before another push, and never merge directly. Greg merges PRs that get no review: Dependabot, forks, and PRs that edit `claude-code-review.yml`. CI runs on each PR.
+- Ships by PR: work on a branch (`issue-<n>` for an issue), open a PR with `gh pr create`, and never commit or push to `main`. Once the review bot approves the last push and each finding is settled, turn on auto-merge (`gh pr merge --auto --merge`). Turn it off before another push, and never merge directly. Greg merges PRs that get no review, such as Dependabot. CI runs on each PR.
 - Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `chore`, `content`. Each post's content goes in its own commit.
 - Drafts: before pushing, run `git diff origin/main -- public/content/ | grep -n '^[-+]draft:'` and check every new post's frontmatter. If a commit removes `draft: true`, or adds a post without it, and the arguments don't say "publish <slug>" for that post, don't push. Report the post so the main session can ask Greg.
 

@@ -5,6 +5,7 @@ pre-commit:
   commands:
     oxlint:
       glob: '*.{js,mjs,ts,tsx}'
+      exclude: '.agents/**'
       run: npx oxlint {staged_files} --fix
       stage_fixed: true
     stylelint:

@@ -6,7 +6,7 @@
  * Markdown copy llms.txt lists, and every fixed redirect in lib/redirects.ts
  * landing on a live page in one hop. Prints only problems.
  *
- *   node .claude/skills/seo-audit/scripts/site.ts [--base https://gregrickaby.com]
+ *   node .agents/skills/seo-audit/scripts/site.ts [--base https://gregrickaby.com]
  */
 import { parseArgs } from 'node:util'
 

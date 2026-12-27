@@ -23,5 +23,5 @@ Coolify's post-deployment command is `npm run purge-cdn; npm run indexnow; npm r
 - The IndexNow key is public by design. Change it by renaming the file and updating `KEY`.
 - The scripts trust that the build excluded drafts. `assertNoDrafts` in `lib/content.ts` enforces that, so a draft can't reach a submission.
 - `GSC_SERVICE_ACCOUNT_JSON` holds the whole key file on one line. It is a secret: set it only in Coolify, never print it, and rotate the key in Google Cloud if it leaks.
-- `submit-sitemap.ts` duplicates the signing code in `.claude/skills/seo-audit/scripts/search-console.ts`, which lives outside the app's module graph. Keep the two in step if signing changes.
+- `submit-sitemap.ts` duplicates the signing code in `.agents/skills/seo-audit/scripts/search-console.ts`, which lives outside the app's module graph. Keep the two in step if signing changes.
 - Google doesn't promise a crawl after a resubmit. The `seo-audit` skill's `sitemaps` command shows the download time.
